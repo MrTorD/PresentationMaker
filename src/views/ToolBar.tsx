@@ -1,5 +1,12 @@
 import styles from "./ToolBar.module.css";
 import type { Presentation } from "../stock/types";
+import { dispatch } from "../stock/Presentation";
+import {
+  addSlide,
+  changeBackground,
+  changeName,
+  removeSlide,
+} from "../stock/functions";
 
 type ToolBarProps = {
   presentation: Presentation;
@@ -12,23 +19,33 @@ function ToolBar(props: ToolBarProps) {
     <div className={styles.toolbar}>
       <button
         className={styles.button}
-        onClick={() => console.log('Вы нажали кнопку "Редактировать"')}
+        onClick={() => dispatch(addSlide, { src: "#808080", type: "color" })}
       >
-        Редактировать
+        Добавить слайд
       </button>
 
       <button
         className={styles.button}
-        onClick={() => console.log('Вы нажали кнопку "Копировать"')}
+        onClick={() => dispatch(removeSlide, p.mainSlide.slideId)}
       >
-        Копировать
+        Удалить слайд
       </button>
 
       <button
         className={styles.button}
-        onClick={() => console.log('Вы нажали кнопку "Вставить"')}
+        onClick={() => {
+          const isPicture = confirm(
+            "Вы хотите изменить фон на картинку или цвет?\nОК - картинка, Отмена - цвет",
+          );
+          dispatch(
+            changeBackground,
+            p.mainSlide.slideId,
+            prompt(isPicture ? "Введите URL картинки " : "Введите HEX код цвета"),
+            isPicture ? "picture" : "color",
+          );
+        }}
       >
-        Вставить
+        Изменить фон
       </button>
       <label className={styles.label}>
         Изменить название презентации
@@ -41,9 +58,9 @@ function ToolBar(props: ToolBarProps) {
         ></input>
         <button
           onClick={() =>
-            console.log(
-              "Новое название презентации: " +
-                (document.getElementById("input") as HTMLInputElement).value,
+            dispatch(
+              changeName,
+              (document.getElementById("input") as HTMLInputElement).value,
             )
           }
         >

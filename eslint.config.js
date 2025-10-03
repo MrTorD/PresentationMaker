@@ -26,6 +26,9 @@ export default defineConfig([
       reactHooks,
       reactRefresh,
     },
+    rules: {
+      "@typescript-eslint/no-explicit-any": ["warn", { ignoreRestArgs: true }],
+    },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,

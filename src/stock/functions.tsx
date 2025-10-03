@@ -9,13 +9,36 @@ import type {
 } from "./types";
 
 export function createPresentation(name: string): Presentation {
-  return { name, slides: [] };
+  return {
+    name,
+    slides: [],
+    mainSlide: {
+      width: 1100,
+      height: 750,
+    },
+  };
 }
 
 export function changeName(p: Presentation, name: string): Presentation {
   return {
     ...p,
     name,
+  };
+}
+
+export function changeMainSlide(
+  p: Presentation,
+  i: number,
+  width: number,
+  height: number,
+): Presentation {
+  return {
+    ...p,
+    mainSlide: {
+      slideId: p.slides[i].id,
+      width: width,
+      height: height,
+    },
   };
 }
 
@@ -207,7 +230,7 @@ export function changeBackground(
   type: "color" | "picture",
 ): Presentation {
   const slides = p.slides;
-  const slide = slides.find((s) => (s.id = sId));
+  const slide = slides.find((s) => s.id == sId);
   if (slide) {
     slide.background = { src, type };
     return {

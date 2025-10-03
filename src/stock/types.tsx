@@ -1,6 +1,11 @@
 export type Presentation = {
   name: string;
   slides: Slide[];
+  mainSlide: {
+    slideId?: string;
+    width: number;
+    height: number;
+  };
 };
 
 export type Slide = {

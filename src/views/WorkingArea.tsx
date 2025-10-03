@@ -1,8 +1,10 @@
+import { addImage, addText, deleteObj } from "../stock/functions.js";
+import { dispatch } from "../stock/Presentation.js";
 import type { Slide } from "../stock/types.js";
 import styles from "./WorkingArea.module.css";
 
 type WorkingAreaProps = {
-  slide: Slide | undefined;
+  slide?: Slide;
   width: number;
   height: number;
 };
@@ -25,7 +27,7 @@ function WorkingZone(props: WorkingAreaProps) {
             width: o.w,
             height: o.h,
           }}
-          onClick={() => console.log(`Вы нажали на текст с id: ${o.id}`)}
+          onClick={() => dispatch(deleteObj, slide.id, o.id)}
         >
           {o.text}
         </button>
@@ -36,7 +38,7 @@ function WorkingZone(props: WorkingAreaProps) {
           className={styles["image-field"]}
           style={{ top: o.y + "px", left: o.x + "px", width: o.w, height: o.h }}
           src={o.src}
-          onClick={() => console.log(`Вы нажали на картинку с id: ${o.id}`)}
+          onClick={() => dispatch(deleteObj, slide.id, o.id)}
         ></img>
       )}
     </div>
@@ -46,10 +48,80 @@ function WorkingZone(props: WorkingAreaProps) {
     <div className={styles["main-slide"]}>
       {slideObjects}
       {slide?.background.type === "picture" && (
-        <img src={slide.background.src} width={width} height={height}></img>
+        <img
+          onClick={(e) => {
+            const elm = e.target as HTMLElement;
+            const w = 300;
+            const h = 200;
+            const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
+            const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
+            const isText = confirm(
+              "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
+            );
+            if (isText) {
+              dispatch(
+                addText,
+                slide.id,
+                x,
+                y,
+                w,
+                h,
+                prompt("Введите текст", "example"),
+                "Times New Roman",
+                13,
+              );
+            } else {
+              dispatch(
+                addImage,
+                slide.id,
+                x,
+                y,
+                w,
+                h,
+                prompt("Введите URL картинки"),
+              );
+            }
+          }}
+          src={slide.background.src}
+          width={width}
+          height={height}
+        ></img>
       )}
       {slide?.background.type === "color" && (
         <div
+ onClick={(e) => {
+            const elm = e.target as HTMLElement;
+            const w = 300;
+            const h = 200;
+            const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
+            const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
+            const isText = confirm(
+              "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
+            );
+            if (isText) {
+              dispatch(
+                addText,
+                slide.id,
+                x,
+                y,
+                w,
+                h,
+                prompt("Введите текст", "example"),
+                "Times New Roman",
+                13,
+              );
+            } else {
+              dispatch(
+                addImage,
+                slide.id,
+                x,
+                y,
+                w,
+                h,
+                prompt("Введите URL картинки"),
+              );
+            }
+          }}
           style={{ backgroundColor: slide.background.src, width, height }}
         ></div>
       )}

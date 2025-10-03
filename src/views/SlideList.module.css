@@ -2,6 +2,10 @@
   display: flex;
   flex-direction: column;
   margin: 30px;
+  list-style-type: none;
+  height: 750px;
+  overflow: auto;
+  min-width: 350px;
 }
 
 .slide {

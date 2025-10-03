@@ -3,20 +3,15 @@ import SlideList from "../views/SlideList";
 import ToolBar from "../views/ToolBar";
 import WorkingArea from "../views/WorkingArea";
 import styles from "./App.module.css";
-import type { Presentation, Slide } from "../stock/types";
+import type { Presentation } from "../stock/types";
 
 type PresentationProps = {
   presentation: Presentation;
-  mainSlideProps: {
-    slide?: Slide;
-    width: number;
-    height: number;
-  };
 };
 
 function App(props: PresentationProps) {
   const p = props.presentation;
-  const mainSlideProps = props.mainSlideProps;
+  const mainSlideProps = p.mainSlide;
 
   return (
     <>
@@ -24,7 +19,7 @@ function App(props: PresentationProps) {
       <div className={styles["working-space"]}>
         <SlideList slides={p.slides} />
         <WorkingArea
-          slide={mainSlideProps.slide}
+          slide={p.slides.find((slide) => slide.id == mainSlideProps.slideId)}
           width={mainSlideProps.width}
           height={mainSlideProps.height}
         />

@@ -1,3 +1,5 @@
+import { changeMainSlide } from "../stock/functions.tsx";
+import { dispatch } from "../stock/Presentation.ts";
 import type { Slide } from "../stock/types.tsx";
 import styles from "./SlideList.module.css";
 
@@ -8,16 +10,10 @@ type SlideListProps = {
 function SlideList(props: SlideListProps) {
   const slides: Array<Slide> = props.slides;
   const slideList = slides.map((slide) => (
-    <div className={styles.slide} key={slide.id}>
+    <li className={styles.slide} key={slide.id}>
       <button
         onClick={() => {
-          const bckgMessage =
-            slide.background.type === "color"
-              ? `Цвет фона: ${slide.background.src}`
-              : "Фон - это картинка";
-          console.log(
-            `Номер слайда: ${slides.indexOf(slide) + 1}, id слайда: ${slide.id}, ${bckgMessage}`,
-          );
+          dispatch(changeMainSlide, slides.indexOf(slide), 1100, 750);
         }}
       >
         {slide.background.type === "picture" && (
@@ -34,10 +30,10 @@ function SlideList(props: SlideListProps) {
         )}
       </button>
       {slides.indexOf(slide) + 1 + " слайд"}
-    </div>
+    </li>
   ));
 
-  return <div className={styles["slide-list"]}>{slideList}</div>;
+  return <ul className={styles["slide-list"]}>{slideList}</ul>;
 }
 
 export default SlideList;
