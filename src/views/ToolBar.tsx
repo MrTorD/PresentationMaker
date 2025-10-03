@@ -40,7 +40,9 @@ function ToolBar(props: ToolBarProps) {
           dispatch(
             changeBackground,
             p.mainSlide.slideId,
-            prompt(isPicture ? "Введите URL картинки " : "Введите HEX код цвета"),
+            prompt(
+              isPicture ? "Введите URL картинки " : "Введите HEX код цвета",
+            ),
             isPicture ? "picture" : "color",
           );
         }}

@@ -68,7 +68,7 @@ function WorkingZone(props: WorkingAreaProps) {
                 h,
                 prompt("Введите текст", "example"),
                 "Times New Roman",
-                13,
+                30,
               );
             } else {
               dispatch(
@@ -89,7 +89,7 @@ function WorkingZone(props: WorkingAreaProps) {
       )}
       {slide?.background.type === "color" && (
         <div
- onClick={(e) => {
+          onClick={(e) => {
             const elm = e.target as HTMLElement;
             const w = 300;
             const h = 200;
