@@ -68,7 +68,7 @@ function WorkingZone(props: WorkingAreaProps) {
                 h,
                 prompt("Введите текст", "example"),
                 "Times New Roman",
-                30,
+                40,
               );
             } else {
               dispatch(
@@ -96,7 +96,7 @@ function WorkingZone(props: WorkingAreaProps) {
             const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
             const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
             const isText = confirm(
-              "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
+              "Вы хотите добавить текст?\n(ОК - для текста, Отмена - для картинки)",
             );
             if (isText) {
               dispatch(
