@@ -53,6 +53,7 @@ function ToolBar(props: ToolBarProps) {
       >
         Изменить фон
       </button>
+      <p className={styles["name"]}>{p.name}</p>
       <label className={styles.label}>
         Изменить название презентации
         <input
