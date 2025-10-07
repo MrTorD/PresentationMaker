@@ -2,7 +2,7 @@ export type Presentation = {
   name: string;
   slides: Slide[];
   mainSlide: {
-    slideId?: string;
+    index: number;
     width: number;
     height: number;
   };

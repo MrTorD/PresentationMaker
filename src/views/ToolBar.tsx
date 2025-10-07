@@ -28,22 +28,22 @@ function ToolBar(props: ToolBarProps) {
 
       <button
         className={styles.button}
-        disabled={!p.mainSlide.slideId}
-        onClick={() => dispatch(removeSlide, p.mainSlide.slideId)}
+        disabled={!p.slides[p.mainSlide.index]?.id}
+        onClick={() => dispatch(removeSlide, p.slides[p.mainSlide.index].id)}
       >
         Удалить слайд
       </button>
 
       <button
         className={styles.button}
-        disabled={!p.mainSlide.slideId}
+        disabled={!p.slides[p.mainSlide.index]?.id}
         onClick={() => {
           const isPicture = confirm(
             "Вы хотите изменить фон на картинку или цвет?\nОК - картинка, Отмена - цвет",
           );
           dispatch(
             changeBackground,
-            p.mainSlide.slideId,
+            p.slides[p.mainSlide.index].id,
             prompt(
               isPicture ? "Введите URL картинки " : "Введите HEX код цвета",
             ),

@@ -13,6 +13,7 @@ export function createPresentation(name: string): Presentation {
     name,
     slides: [],
     mainSlide: {
+      index: 0,
       width: 1100,
       height: 750,
     },
@@ -35,7 +36,7 @@ export function changeMainSlide(
   return {
     ...p,
     mainSlide: {
-      slideId: p.slides[i].id,
+      index: i,
       width: width,
       height: height,
     },

@@ -11,10 +11,7 @@ type PresentationProps = {
 
 function App(props: PresentationProps) {
   const p = props.presentation;
-  const mainSlideProps = p.mainSlide;
-  mainSlideProps.slideId =
-    p.slides.find((slide) => slide.id == mainSlideProps.slideId)?.id ??
-    p.slides[0]?.id;
+  if (!p.slides[p.mainSlide.index]) p.mainSlide.index = p.mainSlide.index - 1;
 
   return (
     <>
@@ -22,12 +19,9 @@ function App(props: PresentationProps) {
       <div className={styles["working-space"]}>
         <SlideList presentation={p} />
         <WorkingArea
-          slide={
-            p.slides.find((slide) => slide.id == mainSlideProps.slideId) ??
-            p.slides[0]
-          }
-          width={mainSlideProps.width}
-          height={mainSlideProps.height}
+          slide={p.slides[p.mainSlide.index]}
+          width={p.mainSlide.width}
+          height={p.mainSlide.height}
         />
       </div>
     </>

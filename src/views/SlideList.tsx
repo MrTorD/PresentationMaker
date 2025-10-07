@@ -23,7 +23,7 @@ function SlideList(props: SlideListProps) {
           className={styles["background-min"]}
           src={slide.background.src}
           style={
-            slide.id === p.mainSlide.slideId
+            slide.id === p.slides[p.mainSlide.index]?.id
               ? {
                   borderColor: "rgba(192, 13, 0, 0.69)",
                 }
@@ -35,7 +35,7 @@ function SlideList(props: SlideListProps) {
         <div
           className={styles["background-min"]}
           style={
-            slide.id === p.mainSlide.slideId
+            slide.id === p.slides[p.mainSlide.index]?.id
               ? {
                   backgroundColor: slide.background.src,
                   borderColor: "rgba(192, 13, 0, 0.69)",
