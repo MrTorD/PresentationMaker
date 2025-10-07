@@ -44,12 +44,24 @@ export function changeMainSlide(
 
 export function addSlide(
   p: Presentation,
-  background: Color | Picture,
+  background: Color | Picture = { type: "color", src: "#808080" },
 ): Presentation {
   const slide: Slide = {
     id: crypto.randomUUID(),
     background,
-    slideObjects: [],
+    slideObjects: [
+      {
+        x: 450,
+        y: 50,
+        w: 200,
+        h: 150,
+        type: "text",
+        text: "hello",
+        font: "inherit",
+        size: 50,
+        id: crypto.randomUUID(),
+      },
+    ],
   };
   return { ...p, slides: [...p.slides, slide] };
 }

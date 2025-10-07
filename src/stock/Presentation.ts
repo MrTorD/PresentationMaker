@@ -39,7 +39,7 @@ p = addImage(
   150,
   400,
   250,
-  "https://www.purina.in/sites/default/files/2020-12/Understanding%20Your%20Cat%27s%20Body%20LanguageHERO.jpg",
+  "https://static.vecteezy.com/system/resources/thumbnails/002/098/203/small_2x/silver-tabby-cat-sitting-on-green-background-free-photo.jpg",
 );
 p = addImage(
   p,

@@ -1,39 +1,53 @@
 import { changeMainSlide } from "../stock/functions.tsx";
 import { dispatch } from "../stock/Presentation.ts";
-import type { Slide } from "../stock/types.tsx";
+import type { Presentation, Slide } from "../stock/types.tsx";
 import styles from "./SlideList.module.css";
 
 type SlideListProps = {
-  slides: Slide[];
+  presentation: Presentation;
 };
 
 function SlideList(props: SlideListProps) {
-  const slides: Array<Slide> = props.slides;
+  const p = props.presentation;
+  const slides: Array<Slide> = p.slides;
   const slideList = slides.map((slide) => (
-    <li className={styles.slide} key={slide.id}>
-      <button
-        onClick={() => {
-          dispatch(changeMainSlide, slides.indexOf(slide), 1100, 750);
-        }}
-      >
-        {slide.background.type === "picture" && (
-          <img
-            className={styles["background-min-img"]}
-            src={slide.background.src}
-          ></img>
-        )}
-        {slide.background.type === "color" && (
-          <div
-            className={styles["background-min-color"]}
-            style={{ backgroundColor: slide.background.src }}
-          ></div>
-        )}
-      </button>
-      {slides.indexOf(slide) + 1 + " слайд"}
+    <li
+      className={styles.slide}
+      key={slide.id}
+      onClick={() => {
+        dispatch(changeMainSlide, slides.indexOf(slide), 1100, 750);
+      }}
+    >
+      {slide.background.type === "picture" && (
+        <img
+          className={styles["background-min"]}
+          src={slide.background.src}
+          style={
+            slide.id === p.mainSlide.slideId
+              ? {
+                  borderColor: "rgba(192, 13, 0, 0.69)",
+                }
+              : {}
+          }
+        ></img>
+      )}
+      {slide.background.type === "color" && (
+        <div
+          className={styles["background-min"]}
+          style={
+            slide.id === p.mainSlide.slideId
+              ? {
+                  backgroundColor: slide.background.src,
+                  borderColor: "rgba(192, 13, 0, 0.69)",
+                }
+              : { backgroundColor: slide.background.src }
+          }
+        ></div>
+      )}
     </li>
   ));
 
-  return <ul className={styles["slide-list"]}>{slideList}</ul>;
+  return <ol className={styles["slide-list"]}>{slideList}</ol>;
 }
 
 export default SlideList;

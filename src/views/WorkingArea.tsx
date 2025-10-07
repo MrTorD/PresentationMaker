@@ -1,4 +1,4 @@
-import { addImage, addText, deleteObj } from "../stock/functions.js";
+import { addImage, addSlide, addText, deleteObj } from "../stock/functions.js";
 import { dispatch } from "../stock/Presentation.js";
 import type { Slide } from "../stock/types.js";
 import styles from "./WorkingArea.module.css";
@@ -47,7 +47,15 @@ function WorkingZone(props: WorkingAreaProps) {
   return (
     <div className={styles["main-slide"]}>
       {slideObjects}
-      {slide?.background.type === "picture" && (
+      {!slide ? (
+        <div
+          className={styles["create-slide"]}
+          style={{ width, height }}
+          onClick={() => dispatch(addSlide)}
+        >
+          Создать слайд
+        </div>
+      ) : slide.background.type === "picture" ? (
         <img
           onClick={(e) => {
             const elm = e.target as HTMLElement;
@@ -86,44 +94,45 @@ function WorkingZone(props: WorkingAreaProps) {
           width={width}
           height={height}
         ></img>
-      )}
-      {slide?.background.type === "color" && (
-        <div
- onClick={(e) => {
-            const elm = e.target as HTMLElement;
-            const w = 300;
-            const h = 200;
-            const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
-            const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
-            const isText = confirm(
-              "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
-            );
-            if (isText) {
-              dispatch(
-                addText,
-                slide.id,
-                x,
-                y,
-                w,
-                h,
-                prompt("Введите текст", "example"),
-                "Times New Roman",
-                13,
+      ) : (
+        slide.background.type === "color" && (
+          <div
+            onClick={(e) => {
+              const elm = e.target as HTMLElement;
+              const w = 300;
+              const h = 200;
+              const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
+              const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
+              const isText = confirm(
+                "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
               );
-            } else {
-              dispatch(
-                addImage,
-                slide.id,
-                x,
-                y,
-                w,
-                h,
-                prompt("Введите URL картинки"),
-              );
-            }
-          }}
-          style={{ backgroundColor: slide.background.src, width, height }}
-        ></div>
+              if (isText) {
+                dispatch(
+                  addText,
+                  slide.id,
+                  x,
+                  y,
+                  w,
+                  h,
+                  prompt("Введите текст", "example"),
+                  "Times New Roman",
+                  13,
+                );
+              } else {
+                dispatch(
+                  addImage,
+                  slide.id,
+                  x,
+                  y,
+                  w,
+                  h,
+                  prompt("Введите URL картинки"),
+                );
+              }
+            }}
+            style={{ backgroundColor: slide.background.src, width, height }}
+          ></div>
+        )
       )}
     </div>
   );

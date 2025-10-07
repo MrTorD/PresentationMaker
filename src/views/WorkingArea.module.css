@@ -2,6 +2,15 @@
   position: relative;
 }
 
+.create-slide {
+  background-color: #707070;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 80px;
+}
+
 .modal {
   position: absolute;
   top: 50%;
