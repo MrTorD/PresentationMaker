@@ -52,13 +52,13 @@ export function addSlide(
     background,
     slideObjects: [
       {
-        x: 450,
-        y: 50,
-        w: 200,
+        x: 400,
+        y: 270,
+        w: 250,
         h: 150,
         type: "text",
-        text: "hello",
-        font: "inherit",
+        text: "Hello",
+        font: "Times New Roman",
         size: 50,
         id: crypto.randomUUID(),
       },

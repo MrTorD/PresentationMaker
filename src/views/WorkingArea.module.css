@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  font: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font: inherit;
   font-size: 80px;
 }
 

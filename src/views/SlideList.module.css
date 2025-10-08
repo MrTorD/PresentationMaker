@@ -13,6 +13,16 @@
   width: 300px;
 }
 
+.selected-slide {
+  margin-bottom: 25px;
+  height: 200px;
+  width: 300px;
+}
+
+.selected-slide::marker {
+  color: rgb(255 78 24 / 92.5%);
+}
+
 .background-min {
   display: flex;
   height: 200px;

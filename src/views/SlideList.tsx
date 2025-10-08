@@ -12,7 +12,11 @@ function SlideList(props: SlideListProps) {
   const slides: Array<Slide> = p.slides;
   const slideList = slides.map((slide) => (
     <li
-      className={styles.slide}
+      className={
+        slide.id === p.slides[p.mainSlide.index]?.id
+          ? styles["selected-slide"]
+          : styles.slide
+      }
       key={slide.id}
       onClick={() => {
         dispatch(changeMainSlide, slides.indexOf(slide), 1100, 750);

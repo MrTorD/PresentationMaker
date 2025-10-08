@@ -116,7 +116,7 @@ function WorkingZone(props: WorkingAreaProps) {
                   h,
                   prompt("Введите текст", "example"),
                   "Times New Roman",
-                  13,
+                  40,
                 );
               } else {
                 dispatch(

@@ -4,6 +4,7 @@ import ToolBar from "../views/ToolBar";
 import WorkingArea from "../views/WorkingArea";
 import styles from "./App.module.css";
 import type { Presentation } from "../stock/types";
+import { useEffect } from "react";
 
 type PresentationProps = {
   presentation: Presentation;
@@ -11,7 +12,14 @@ type PresentationProps = {
 
 function App(props: PresentationProps) {
   const p = props.presentation;
-  if (!p.slides[p.mainSlide.index]) p.mainSlide.index = p.mainSlide.index - 1;
+  useEffect(() => {
+    document.title = p.name + " - Presentation";
+  }, [p.name]);
+
+  if (!p.slides[p.mainSlide.index])
+    p.mainSlide.index = p.slides[p.mainSlide.index - 1]
+      ? (p.mainSlide.index = p.mainSlide.index - 1)
+      : (p.mainSlide.index = 0);
 
   return (
     <>

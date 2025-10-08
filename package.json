@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "linters": "eslint . && npx prettier . --check && npx stylelint \"**/*.css\"",
+    "lint-check": "eslint . && npx prettier . --check && npx stylelint \"**/*.css\"",
+    "lint-fix": "npx prettier . --write && npx stylelint \"**/*.css\" --fix",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
