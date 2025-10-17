@@ -175,14 +175,14 @@ export function changeObjPositon(
   h: number,
 ): Presentation {
   const slides = p.slides;
-  const slide = slides.find((s) => (s.id = sId));
-  let o = slide?.slideObjects.find((o) => o.id == oId);
+  const slide = slides.find((s) => s.id == sId);
+  const o = slide?.slideObjects.find((o) => o.id == oId);
 
   if (slide && o) {
-    o = { ...o, x, y, w, h };
-    return { ...p, slides };
+    slide.slideObjects[slide.slideObjects.indexOf(o)] = { ...o, x, y, w, h };
+    slides[slides.indexOf(slide)] = { ...slide };
   }
-  return p;
+  return { ...p };
 }
 
 export function editText(

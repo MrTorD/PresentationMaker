@@ -1,7 +1,9 @@
-import { addImage, addSlide, addText, deleteObj } from "../stock/functions.js";
+import { useEffect, useRef, useState } from "react";
+import { addImage, addText, changeObjPositon } from "../stock/functions.js";
 import { dispatch } from "../stock/Presentation.js";
-import type { Slide } from "../stock/types.js";
+import type { Slide, Object } from "../stock/types.js";
 import styles from "./WorkingArea.module.css";
+import { dragStart, dragEnd } from "../stock/drag'n'drop.ts";
 
 type WorkingAreaProps = {
   slide?: Slide;
@@ -9,10 +11,36 @@ type WorkingAreaProps = {
   height: number;
 };
 
-function WorkingZone(props: WorkingAreaProps) {
+export type ObjectsRefs = Record<string, HTMLElement | null>;
+
+function WorkingArea(props: WorkingAreaProps) {
   const slide = props.slide;
   const width = props.width;
   const height = props.height;
+
+  const objRefs = useRef<ObjectsRefs>({});
+  const [draggableObjId, setDragableObjId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (draggableObjId != null) {
+      dragStart(objRefs.current[draggableObjId], setDragableObjId);
+    }
+    return () => {
+      if (draggableObjId != null) {
+        const newObj: Object | undefined = dragEnd();
+        if (newObj)
+          dispatch(
+            changeObjPositon,
+            slide?.id,
+            draggableObjId,
+            newObj.x,
+            newObj.y,
+            newObj.w,
+            newObj.h,
+          );
+      }
+    };
+  }, [draggableObjId, slide?.id]);
 
   const slideObjects = slide?.slideObjects.map((o) => (
     <div key={o.id}>
@@ -27,7 +55,11 @@ function WorkingZone(props: WorkingAreaProps) {
             width: o.w,
             height: o.h,
           }}
-          onClick={() => dispatch(deleteObj, slide.id, o.id)}
+          ref={(elm) => {
+            objRefs.current[o.id] = elm;
+          }}
+          onMouseDown={() => setDragableObjId(o.id)}
+          onMouseUp={() => setDragableObjId(null)}
         >
           {o.text}
         </button>
@@ -35,10 +67,15 @@ function WorkingZone(props: WorkingAreaProps) {
 
       {o.type === "image" && (
         <img
+          draggable={false}
+          ref={(elm) => {
+            objRefs.current[o.id] = elm;
+          }}
           className={styles["image-field"]}
           style={{ top: o.y + "px", left: o.x + "px", width: o.w, height: o.h }}
           src={o.src}
-          onClick={() => dispatch(deleteObj, slide.id, o.id)}
+          onMouseDown={() => setDragableObjId(o.id)}
+          onMouseUp={() => setDragableObjId(null)}
         ></img>
       )}
     </div>
@@ -48,15 +85,12 @@ function WorkingZone(props: WorkingAreaProps) {
     <div className={styles["main-slide"]}>
       {slideObjects}
       {!slide ? (
-        <div
-          className={styles["create-slide"]}
-          style={{ width, height }}
-          onClick={() => dispatch(addSlide)}
-        >
+        <div className={styles["create-slide"]} style={{ width, height }}>
           Создать слайд
         </div>
       ) : slide.background.type === "picture" ? (
         <img
+          draggable={false}
           onClick={(e) => {
             const elm = e.target as HTMLElement;
             const w = 300;
@@ -138,4 +172,4 @@ function WorkingZone(props: WorkingAreaProps) {
   );
 }
 
-export default WorkingZone;
+export default WorkingArea;

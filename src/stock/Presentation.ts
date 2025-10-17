@@ -14,6 +14,7 @@ p = addSlide(p, {
   type: "picture",
 });
 p = addSlide(p, { src: "#708d58ff", type: "color" });
+p = addSlide(p, { src: "#632626ff", type: "color" });
 
 const sId1 = p.slides[0]?.id;
 const sId2 = p.slides[1]?.id;
