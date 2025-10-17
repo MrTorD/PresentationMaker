@@ -17,7 +17,7 @@ export function useDragAndDrop() {
     h: number;
     slideId: string | null;
     objRefs: React.RefObject<ElementsRef>;
-    parent: HTMLElement | null
+    parent: HTMLElement | null;
   } | null>(null);
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export function useDragAndDrop() {
       shiftY,
       w,
       h,
-      parent: elm.offsetParent as HTMLElement | null
+      parent: elm.offsetParent as HTMLElement | null,
     });
   };
 }

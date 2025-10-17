@@ -1,7 +1,6 @@
 :export {
   width: 13px;
   height: 13px;
-  /* height: var(height, 15px); */
 }
 
 .resize-point {
@@ -9,9 +8,8 @@
   display: none;
   width: 13px;
   height: 13px;
-  border-width: 20px;
-  border-radius: 50%;
   border: 2px solid white;
+  border-radius: 50%;
 }
 
 .resize-point:hover {
