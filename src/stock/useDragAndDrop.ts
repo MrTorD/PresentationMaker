@@ -18,6 +18,7 @@ export function useDragAndDrop() {
     slideId: string | null;
     objRefs: React.RefObject<ElementsRef>;
     parent: HTMLElement | null;
+    setFocusedObjId: (value: React.SetStateAction<string | null>) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function useDragAndDrop() {
       const maxX = props.parent.offsetWidth - props.elm.offsetWidth;
       const maxY = props.parent.offsetHeight - props.elm.offsetHeight;
 
+      props.setFocusedObjId(props.objId);
       dispatch(
         changeObjPositon,
         props.slideId,
@@ -55,6 +57,7 @@ export function useDragAndDrop() {
     h: number,
     slideId: string,
     objRefs: React.RefObject<ElementsRef>,
+    setFocusedObjId: (value: React.SetStateAction<string | null>) => void,
   ) => {
     if (objId === null) return;
     const elm = objRefs.current[objId];
@@ -74,6 +77,7 @@ export function useDragAndDrop() {
       w,
       h,
       parent: elm.offsetParent as HTMLElement | null,
+      setFocusedObjId,
     });
   };
 }

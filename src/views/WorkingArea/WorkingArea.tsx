@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { addImage, addSlide, addText } from "../../stock/functions.js";
 import { dispatch } from "../../stock/Presentation.js";
-import type { Slide, Object } from "../../stock/types.js";
+import type { Slide } from "../../stock/types.js";
 import styles from "./WorkingArea.module.css";
 import SlideObject from "./SlideObject/SlideObject.tsx";
 import { useDragAndDrop } from "../../stock/useDragAndDrop.ts";
@@ -21,7 +21,7 @@ function WorkingArea(props: WorkingAreaProps) {
 
   const setDragAndDrop = useDragAndDrop();
   const objRefs = useRef<ElementsRef>({});
-  const [focusedObj, setFocusedObj] = useState<Object | null>(null);
+  const [focusedObjId, setFocusedObjId] = useState<string | null>(null);
 
   const slideObjects = slide?.slideObjects.map((o) => (
     <div key={o.id}>
@@ -29,8 +29,8 @@ function WorkingArea(props: WorkingAreaProps) {
         o={o}
         slideId={slide.id}
         objRefs={objRefs}
-        isFocused={o === focusedObj}
-        setFocusedObject={setFocusedObj}
+        isFocused={o.id === focusedObjId}
+        setFocusedObjId={setFocusedObjId}
         setDragAndDrop={setDragAndDrop}
       ></SlideObject>
     </div>

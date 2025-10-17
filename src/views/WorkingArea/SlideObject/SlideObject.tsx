@@ -1,5 +1,5 @@
 import styles from "./SlideObject.module.css";
-import type { ImageField, TextField, Object } from "../../../stock/types";
+import type { ImageField, TextField } from "../../../stock/types";
 import DragPoints from "../DragPoints/DragPoints";
 import type { ElementsRef } from "../WorkingArea";
 import { useRef } from "react";
@@ -9,7 +9,7 @@ type SlideObjectProps = {
   slideId: string;
   objRefs: React.RefObject<ElementsRef>;
   isFocused: boolean;
-  setFocusedObject: (value: React.SetStateAction<Object | null>) => void;
+  setFocusedObjId: (value: React.SetStateAction<string | null>) => void;
   setDragAndDrop: (
     e: React.MouseEvent<Element, MouseEvent>,
     id: string | null,
@@ -17,6 +17,7 @@ type SlideObjectProps = {
     h: number,
     slideId: string,
     objRefs: React.RefObject<ElementsRef>,
+    setFocusedObjId: (value: React.SetStateAction<string | null>) => void,
   ) => void;
 };
 
@@ -25,7 +26,7 @@ function SlideObject(props: SlideObjectProps) {
   const slideId = props.slideId;
   const objRefs = props.objRefs;
   const isFocused = props.isFocused;
-  const setFocusedObj = props.setFocusedObject;
+  const setFocusedObjId = props.setFocusedObjId;
   const setDragAndDrop = props.setDragAndDrop;
 
   const pointsRefs = useRef<ElementsRef>({});
@@ -35,8 +36,8 @@ function SlideObject(props: SlideObjectProps) {
       {o.type === "text" && (
         <button
           className={styles["text-field"]}
-          onFocus={() => setFocusedObj(o)}
-          onBlur={() => setFocusedObj(null)}
+          onFocus={() => setFocusedObjId(o.id)}
+          onBlur={() => setFocusedObjId(null)}
           style={{
             top: o.y + "px",
             left: o.x + "px",
@@ -49,7 +50,7 @@ function SlideObject(props: SlideObjectProps) {
             objRefs.current[o.id] = elm;
           }}
           onMouseDown={(e: React.MouseEvent) =>
-            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs)
+            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs, setFocusedObjId)
           }
         >
           {o.text}
@@ -60,8 +61,8 @@ function SlideObject(props: SlideObjectProps) {
         <img
           draggable={false}
           tabIndex={0}
-          onFocus={() => setFocusedObj(o)}
-          onBlur={() => setFocusedObj(null)}
+          onFocus={() => setFocusedObjId(o.id)}
+          onBlur={() => setFocusedObjId(null)}
           ref={(elm) => {
             objRefs.current[o.id] = elm;
           }}
@@ -69,7 +70,7 @@ function SlideObject(props: SlideObjectProps) {
           style={{ top: o.y + "px", left: o.x + "px", width: o.w, height: o.h }}
           src={o.src}
           onMouseDown={(e: React.MouseEvent) =>
-            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs)
+            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs, setFocusedObjId)
           }
         ></img>
       )}
