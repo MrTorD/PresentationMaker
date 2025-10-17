@@ -1,13 +1,21 @@
 :export {
-  width: 20px;
-  height: 20px;
+  width: 13px;
+  height: 13px;
+  /* height: var(height, 15px); */
 }
 
 .resize-point {
   position: absolute;
   display: none;
-  width: 20px;
-  height: 20px;
-  background-color: aquamarine;
+  width: 13px;
+  height: 13px;
+  border-width: 20px;
   border-radius: 50%;
+  border: 2px solid white;
+}
+
+.resize-point:hover {
+  background-color: #646cff;
+  cursor: move;
+  user-select: none;
 }

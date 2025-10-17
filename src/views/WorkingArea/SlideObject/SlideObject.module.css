@@ -7,7 +7,7 @@
 
 .text-field:hover {
   cursor: pointer;
-  border-color: red;
+  border-color: #646cff;
 }
 
 .image-field {
@@ -19,7 +19,7 @@
 
 .image-field:hover {
   cursor: pointer;
-  border-color: red;
+  border-color: #646cff;
 }
 
 .image-field:focus,

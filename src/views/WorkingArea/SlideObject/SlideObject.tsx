@@ -6,23 +6,27 @@ import { useRef } from "react";
 
 type SlideObjectProps = {
   o: TextField | ImageField;
+  slideId: string;
   objRefs: React.RefObject<ElementsRef>;
   isFocused: boolean;
   setFocusedObject: (value: React.SetStateAction<Object | null>) => void;
-  handleMouseDown: (
+  setDragAndDrop: (
     e: React.MouseEvent<Element, MouseEvent>,
     id: string | null,
     w: number,
     h: number,
+    slideId: string,
+    objRefs: React.RefObject<ElementsRef>,
   ) => void;
 };
 
 function SlideObject(props: SlideObjectProps) {
   const o = props.o;
+  const slideId = props.slideId;
   const objRefs = props.objRefs;
   const isFocused = props.isFocused;
   const setFocusedObj = props.setFocusedObject;
-  const handleMouseDown = props.handleMouseDown;
+  const setDragAndDrop = props.setDragAndDrop;
 
   const pointsRefs = useRef<ElementsRef>({});
 
@@ -45,7 +49,7 @@ function SlideObject(props: SlideObjectProps) {
             objRefs.current[o.id] = elm;
           }}
           onMouseDown={(e: React.MouseEvent) =>
-            handleMouseDown(e, o.id, o.w, o.h)
+            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs)
           }
         >
           {o.text}
@@ -65,7 +69,7 @@ function SlideObject(props: SlideObjectProps) {
           style={{ top: o.y + "px", left: o.x + "px", width: o.w, height: o.h }}
           src={o.src}
           onMouseDown={(e: React.MouseEvent) =>
-            handleMouseDown(e, o.id, o.w, o.h)
+            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs)
           }
         ></img>
       )}

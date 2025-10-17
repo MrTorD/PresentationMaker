@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  addImage,
-  addSlide,
-  addText,
-  changeObjPositon,
-} from "../../stock/functions.js";
+import { useRef, useState } from "react";
+import { addImage, addSlide, addText } from "../../stock/functions.js";
 import { dispatch } from "../../stock/Presentation.js";
 import type { Slide, Object } from "../../stock/types.js";
 import styles from "./WorkingArea.module.css";
 import SlideObject from "./SlideObject/SlideObject.tsx";
+import { useDragAndDrop } from "../../stock/useDragAndDrop.ts";
 
 type WorkingAreaProps = {
   slide?: Slide;
@@ -23,80 +19,19 @@ function WorkingArea(props: WorkingAreaProps) {
   const width = props.width;
   const height = props.height;
 
+  const setDragAndDrop = useDragAndDrop();
   const objRefs = useRef<ElementsRef>({});
-  const [element, setElement] = useState<HTMLElement | null>(null);
-
-  const handleMouseDown = (
-    e: React.MouseEvent,
-    id: string | null,
-    w: number,
-    h: number,
-  ) => {
-    if (id === null) return;
-    const elm = objRefs.current[id];
-    if (elm === null) return;
-    const rect = elm.getBoundingClientRect();
-    const shiftX = e.clientX - rect.left;
-    const shiftY = e.clientY - rect.top;
-
-    setElement(elm);
-    setDragableObjProps({ id, shiftX, shiftY, w, h });
-  };
-
-  const handleMouseUp = () => {
-    setDragableObjProps(null);
-  };
-
-  const [draggableObjProps, setDragableObjProps] = useState<{
-    id: string;
-    shiftX: number;
-    shiftY: number;
-    w: number;
-    h: number;
-  } | null>(null);
-
   const [focusedObj, setFocusedObj] = useState<Object | null>(null);
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (element === null || draggableObjProps === null) return;
-      const parent = element.offsetParent as HTMLElement;
-      const x = e.pageX - parent.offsetLeft - draggableObjProps.shiftX;
-      const y = e.pageY - parent.offsetTop - draggableObjProps.shiftY;
-      const maxX = parent.offsetWidth - element.offsetWidth;
-      const maxY = parent.offsetHeight - element.offsetHeight;
-
-      dispatch(
-        changeObjPositon,
-        slide?.id,
-        draggableObjProps.id,
-        Math.max(0, Math.min(x, maxX)),
-        Math.max(0, Math.min(y, maxY)),
-        draggableObjProps.w,
-        draggableObjProps.h,
-      );
-    };
-    if (draggableObjProps != null) {
-      const elm = objRefs.current[draggableObjProps.id];
-      if (elm == null) return;
-
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-    }
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [draggableObjProps, element, slide]);
 
   const slideObjects = slide?.slideObjects.map((o) => (
     <div key={o.id}>
       <SlideObject
         o={o}
+        slideId={slide.id}
         objRefs={objRefs}
         isFocused={o === focusedObj}
         setFocusedObject={setFocusedObj}
-        handleMouseDown={handleMouseDown}
+        setDragAndDrop={setDragAndDrop}
       ></SlideObject>
     </div>
   ));
