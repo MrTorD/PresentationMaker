@@ -37,7 +37,7 @@ function WorkingArea(props: WorkingAreaProps) {
   ));
 
   return (
-    <div className={styles["main-slide"]}>
+    <div className={styles["main-slide"]} style={{ width, height }}>
       {slideObjects}
       {!slide ? (
         <div

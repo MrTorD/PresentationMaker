@@ -26,10 +26,8 @@ export function useDragAndDrop() {
       if (props === null || props.elm === null || props.parent === null) return;
       const x = e.pageX - props.parent.offsetLeft - props.shiftX;
       const y = e.pageY - props.parent.offsetTop - props.shiftY;
-      const maxX = props.parent.clientWidth - props.elm.clientWidth;
-      const maxY = props.parent.clientHeight - props.elm.clientHeight;
-
-      console.log(props.parent.clientHeight, props.elm.clientHeight)
+      const maxX = props.parent.offsetWidth - props.elm.offsetWidth;
+      const maxY = props.parent.offsetHeight - props.elm.offsetHeight;
 
       props.setFocusedObjId(props.objId);
       dispatch(
