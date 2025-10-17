@@ -1,0 +1,12 @@
+.main-slide {
+  position: relative;
+}
+
+.create-slide {
+  background-color: #707070;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: inherit;
+  font-size: 80px;
+}

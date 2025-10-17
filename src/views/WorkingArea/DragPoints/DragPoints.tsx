@@ -1,6 +1,6 @@
-import styles from "./DragPoint.module.css";
-import type { ElementsRef } from "./WorkingArea";
-import type { Object } from "../stock/types.js";
+import styles from "./DragPoints.module.css";
+import type { ElementsRef } from "../WorkingArea.js";
+import type { Object } from "../../../stock/types.js";
 import { useEffect } from "react";
 
 type DragPointsProps = {
@@ -37,8 +37,8 @@ function DragPoints(props: DragPointsProps) {
         }}
         className={styles["resize-point"]}
         style={{
-          left: coord?.left,
-          top: coord?.top,
+          left: coord.left - parseInt(styles.width) / 2 + "px",
+          top: coord.top - parseInt(styles.height) / 2 + "px",
         }}
       ></div>
     );
@@ -57,6 +57,7 @@ function defineCoords(obj: Object, name: string) {
     case "bot-right":
       return { left: obj.x + obj.w, top: obj.y + obj.h };
   }
+  return { left: 0, top: 0 };
 }
 
 export default DragPoints;

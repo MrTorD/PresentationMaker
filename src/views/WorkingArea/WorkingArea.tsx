@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { addImage, addText, changeObjPositon } from "../stock/functions.js";
-import { dispatch } from "../stock/Presentation.js";
-import type { Slide, Object } from "../stock/types.js";
+import {
+  addImage,
+  addSlide,
+  addText,
+  changeObjPositon,
+} from "../../stock/functions.js";
+import { dispatch } from "../../stock/Presentation.js";
+import type { Slide, Object } from "../../stock/types.js";
 import styles from "./WorkingArea.module.css";
-import { dragStart, dragEnd } from "../stock/drag'n'drop.ts";
-import DragPoints from "./DragPoint.tsx";
+import SlideObject from "./SlideObject/SlideObject.tsx";
 
 type WorkingAreaProps = {
   slide?: Slide;
@@ -20,76 +24,80 @@ function WorkingArea(props: WorkingAreaProps) {
   const height = props.height;
 
   const objRefs = useRef<ElementsRef>({});
-  const pointsRefs = useRef<ElementsRef>({});
-  const [draggableObjId, setDragableObjId] = useState<string | null> (null)
+  const [element, setElement] = useState<HTMLElement | null>(null);
+
+  const handleMouseDown = (
+    e: React.MouseEvent,
+    id: string | null,
+    w: number,
+    h: number,
+  ) => {
+    if (id === null) return;
+    const elm = objRefs.current[id];
+    if (elm === null) return;
+    const rect = elm.getBoundingClientRect();
+    const shiftX = e.clientX - rect.left;
+    const shiftY = e.clientY - rect.top;
+
+    setElement(elm);
+    setDragableObjProps({ id, shiftX, shiftY, w, h });
+  };
+
+  const handleMouseUp = () => {
+    setDragableObjProps(null);
+  };
+
+  const [draggableObjProps, setDragableObjProps] = useState<{
+    id: string;
+    shiftX: number;
+    shiftY: number;
+    w: number;
+    h: number;
+  } | null>(null);
 
   const [focusedObj, setFocusedObj] = useState<Object | null>(null);
 
   useEffect(() => {
-    if (draggableObjId != null) {
-      dragStart(objRefs.current[draggableObjId], setDragableObjId);
+    const handleMouseMove = (e: MouseEvent) => {
+      if (element === null || draggableObjProps === null) return;
+      const parent = element.offsetParent as HTMLElement;
+      const x = e.pageX - parent.offsetLeft - draggableObjProps.shiftX;
+      const y = e.pageY - parent.offsetTop - draggableObjProps.shiftY;
+      const maxX = parent.offsetWidth - element.offsetWidth;
+      const maxY = parent.offsetHeight - element.offsetHeight;
+
+      dispatch(
+        changeObjPositon,
+        slide?.id,
+        draggableObjProps.id,
+        Math.max(0, Math.min(x, maxX)),
+        Math.max(0, Math.min(y, maxY)),
+        draggableObjProps.w,
+        draggableObjProps.h,
+      );
+    };
+    if (draggableObjProps != null) {
+      const elm = objRefs.current[draggableObjProps.id];
+      if (elm == null) return;
+
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp);
     }
     return () => {
-      if (draggableObjId != null) {
-        const newObj: Object | undefined = dragEnd();
-        if (newObj)
-          dispatch(
-            changeObjPositon,
-            slide?.id,
-            draggableObjId,
-            newObj.x,
-            newObj.y,
-            newObj.w,
-            newObj.h,
-          );
-      }
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [draggableObjId, slide?.id]);
+  }, [draggableObjProps, element, slide]);
 
   const slideObjects = slide?.slideObjects.map((o) => (
     <div key={o.id}>
-      {o.type === "text" && (
-        <button
-          className={styles["text-field"]}
-          onFocus={() => setFocusedObj(o)}
-          onBlur={() => setFocusedObj(null)}
-          style={{
-            top: o.y + "px",
-            left: o.x + "px",
-            font: o.font,
-            fontSize: o.size,
-            width: o.w,
-            height: o.h,
-          }}
-          ref={(elm) => {
-            objRefs.current[o.id] = elm;
-          }}
-          onMouseDown={() => setDragableObjId(o.id)}
-          onMouseUp={() => setDragableObjId(null)}
-        >
-          {o.text}
-        </button>
-      )}
-
-      {o.type === "image" && (
-        <img
-          draggable={false}
-          tabIndex={0}
-          onFocus={() => setFocusedObj(o)}
-          onBlur={() => setFocusedObj(null)}
-          ref={(elm) => {
-            objRefs.current[o.id] = elm;
-          }}
-          className={styles["image-field"]}
-          style={{ top: o.y + "px", left: o.x + "px", width: o.w, height: o.h }}
-          src={o.src}
-          onMouseDown={() => setDragableObjId(o.id)}
-          onMouseUp={() => setDragableObjId(null)}
-        ></img>
-      )}
-      {o === focusedObj && (
-        <DragPoints focusedObj={focusedObj} refs={pointsRefs}></DragPoints>
-      )}
+      <SlideObject
+        o={o}
+        objRefs={objRefs}
+        isFocused={o === focusedObj}
+        setFocusedObject={setFocusedObj}
+        handleMouseDown={handleMouseDown}
+      ></SlideObject>
     </div>
   ));
 
@@ -97,7 +105,11 @@ function WorkingArea(props: WorkingAreaProps) {
     <div className={styles["main-slide"]}>
       {slideObjects}
       {!slide ? (
-        <div className={styles["create-slide"]} style={{ width, height }}>
+        <div
+          className={styles["create-slide"]}
+          style={{ width, height }}
+          onClick={() => dispatch(addSlide)}
+        >
           Создать слайд
         </div>
       ) : slide.background.type === "picture" ? (

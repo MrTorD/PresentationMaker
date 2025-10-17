@@ -1,7 +1,7 @@
 import "./App.css";
-import SlideList from "../views/SlideList";
-import ToolBar from "../views/ToolBar";
-import WorkingArea from "../views/WorkingArea";
+import SlideList from "../views/SlideList/SlideList";
+import ToolBar from "../views/ToolBar/ToolBar";
+import WorkingArea from "../views/WorkingArea/WorkingArea";
 import styles from "./App.module.css";
 import type { Presentation } from "../stock/types";
 import { useEffect } from "react";

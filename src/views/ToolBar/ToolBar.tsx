@@ -1,12 +1,12 @@
 import styles from "./ToolBar.module.css";
-import type { Presentation } from "../stock/types";
-import { dispatch } from "../stock/Presentation";
+import type { Presentation } from "../../stock/types";
+import { dispatch } from "../../stock/Presentation";
 import {
   addSlide,
   changeBackground,
   changeName,
   removeSlide,
-} from "../stock/functions";
+} from "../../stock/functions";
 
 type ToolBarProps = {
   presentation: Presentation;

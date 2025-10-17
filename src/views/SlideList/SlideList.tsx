@@ -1,6 +1,6 @@
-import { changeMainSlide } from "../stock/functions.tsx";
-import { dispatch } from "../stock/Presentation.ts";
-import type { Presentation, Slide } from "../stock/types.tsx";
+import { changeMainSlide } from "../../stock/functions.tsx";
+import { dispatch } from "../../stock/Presentation.ts";
+import type { Presentation, Slide } from "../../stock/types.tsx";
 import styles from "./SlideList.module.css";
 
 type SlideListProps = {

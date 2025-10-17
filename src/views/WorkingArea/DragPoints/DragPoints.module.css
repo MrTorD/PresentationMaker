@@ -1,0 +1,13 @@
+:export {
+  width: 20px;
+  height: 20px;
+}
+
+.resize-point {
+  position: absolute;
+  display: none;
+  width: 20px;
+  height: 20px;
+  background-color: aquamarine;
+  border-radius: 50%;
+}
