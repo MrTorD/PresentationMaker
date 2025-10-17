@@ -26,7 +26,7 @@
 
 .text-field:hover {
   cursor: pointer;
-  border-color: green;
+  border-color: red;
 }
 
 .image-field {
@@ -39,4 +39,9 @@
 .image-field:hover {
   cursor: pointer;
   border-color: red;
+}
+
+.image-field:focus,
+.image-field:focus-visible {
+  outline: 40px auto -webkit-focus-ring-color;
 }

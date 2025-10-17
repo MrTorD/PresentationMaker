@@ -4,6 +4,7 @@ import { dispatch } from "../stock/Presentation.js";
 import type { Slide, Object } from "../stock/types.js";
 import styles from "./WorkingArea.module.css";
 import { dragStart, dragEnd } from "../stock/drag'n'drop.ts";
+import DragPoints from "./DragPoint.tsx";
 
 type WorkingAreaProps = {
   slide?: Slide;
@@ -11,15 +12,18 @@ type WorkingAreaProps = {
   height: number;
 };
 
-export type ObjectsRefs = Record<string, HTMLElement | null>;
+export type ElementsRef = Record<string, HTMLElement | null>;
 
 function WorkingArea(props: WorkingAreaProps) {
   const slide = props.slide;
   const width = props.width;
   const height = props.height;
 
-  const objRefs = useRef<ObjectsRefs>({});
-  const [draggableObjId, setDragableObjId] = useState<string | null>(null);
+  const objRefs = useRef<ElementsRef>({});
+  const pointsRefs = useRef<ElementsRef>({});
+  const [draggableObjId, setDragableObjId] = useState<string | null> (null)
+
+  const [focusedObj, setFocusedObj] = useState<Object | null>(null);
 
   useEffect(() => {
     if (draggableObjId != null) {
@@ -47,6 +51,8 @@ function WorkingArea(props: WorkingAreaProps) {
       {o.type === "text" && (
         <button
           className={styles["text-field"]}
+          onFocus={() => setFocusedObj(o)}
+          onBlur={() => setFocusedObj(null)}
           style={{
             top: o.y + "px",
             left: o.x + "px",
@@ -68,6 +74,9 @@ function WorkingArea(props: WorkingAreaProps) {
       {o.type === "image" && (
         <img
           draggable={false}
+          tabIndex={0}
+          onFocus={() => setFocusedObj(o)}
+          onBlur={() => setFocusedObj(null)}
           ref={(elm) => {
             objRefs.current[o.id] = elm;
           }}
@@ -77,6 +86,9 @@ function WorkingArea(props: WorkingAreaProps) {
           onMouseDown={() => setDragableObjId(o.id)}
           onMouseUp={() => setDragableObjId(null)}
         ></img>
+      )}
+      {o === focusedObj && (
+        <DragPoints focusedObj={focusedObj} refs={pointsRefs}></DragPoints>
       )}
     </div>
   ));

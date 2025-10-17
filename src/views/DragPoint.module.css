@@ -1,0 +1,7 @@
+.resize-point {
+  position: absolute;
+  display: none;
+  width: 5px;
+  height: 5px;
+  background-color: aquamarine;
+}

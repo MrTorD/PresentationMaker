@@ -25,6 +25,7 @@ function SlideList(props: SlideListProps) {
       {slide.background.type === "picture" && (
         <img
           className={styles["background-min"]}
+          draggable={false}
           src={slide.background.src}
           style={
             slide.id === p.slides[p.mainSlide.index]?.id
@@ -38,6 +39,7 @@ function SlideList(props: SlideListProps) {
       {slide.background.type === "color" && (
         <div
           className={styles["background-min"]}
+          draggable={false}
           style={
             slide.id === p.slides[p.mainSlide.index]?.id
               ? {
