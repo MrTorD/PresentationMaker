@@ -1,82 +1,129 @@
 import styles from "./SlideObject.module.css";
 import type { ImageField, TextField } from "../../../stock/types";
-import DragPoints from "../DragPoints/DragPoints";
-import type { ElementsRef } from "../WorkingArea";
 import { useRef } from "react";
+import { useDragAndDrop, type Size } from "../../../stock/useDragAndDrop";
+import Borders from "./Borders";
+import { dispatch } from "../../../stock/Presentation";
+import {
+  addObjectToSelection,
+  changeObjPositon,
+  editText,
+  removeObjectFromSelection,
+} from "../../../stock/functions";
 
 type SlideObjectProps = {
   o: TextField | ImageField;
-  slideId: string;
-  objRefs: React.RefObject<ElementsRef>;
+  slide: {
+    id: string;
+    width: number;
+    height: number;
+  };
   isFocused: boolean;
-  setFocusedObjId: (value: React.SetStateAction<string | null>) => void;
-  setDragAndDrop: (
-    e: React.MouseEvent<Element, MouseEvent>,
-    id: string | null,
-    w: number,
-    h: number,
-    slideId: string,
-    objRefs: React.RefObject<ElementsRef>,
-    setFocusedObjId: (value: React.SetStateAction<string | null>) => void,
-  ) => void;
 };
 
 function SlideObject(props: SlideObjectProps) {
   const o = props.o;
-  const slideId = props.slideId;
-  const objRefs = props.objRefs;
+  const slide = props.slide;
   const isFocused = props.isFocused;
-  const setFocusedObjId = props.setFocusedObjId;
-  const setDragAndDrop = props.setDragAndDrop;
 
-  const pointsRefs = useRef<ElementsRef>({});
+  const ref = useRef<HTMLElement | null>(null);
+  const { size, onMouseDown } = useDragAndDrop({
+    startX: o.x,
+    startY: o.y,
+    startW: o.w,
+    startH: o.h,
+    maxX: slide.width - o.w,
+    maxY: slide.height - o.h,
+    onFinish: (newSize: Size) =>
+      dispatch(
+        changeObjPositon,
+        slide.id,
+        o.id,
+        newSize.x,
+        newSize.y,
+        newSize.w,
+        newSize.h,
+      ),
+  });
+
+  const onDrag = (
+    delta: { x: number; y: number },
+    startSize: { x: number; y: number; w: number; h: number },
+  ) => {
+    return {
+      x: startSize.x + delta.x,
+      y: startSize.y + delta.y,
+      w: o.w,
+      h: o.h,
+    };
+  };
 
   return (
-    <div key={o.id}>
-      {o.type === "text" && (
-        <button
-          className={styles["text-field"]}
-          onFocus={() => setFocusedObjId(o.id)}
-          onBlur={() => setFocusedObjId(null)}
-          style={{
-            top: o.y + "px",
-            left: o.x + "px",
-            font: o.font,
-            fontSize: o.size,
-            width: o.w,
-            height: o.h,
-          }}
-          ref={(elm) => {
-            objRefs.current[o.id] = elm;
-          }}
-          onMouseDown={(e: React.MouseEvent) =>
-            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs, setFocusedObjId)
-          }
-        >
-          {o.text}
-        </button>
+    <>
+      {isFocused && (
+        <Borders
+          focusedObj={o}
+          onMouseDown={onMouseDown}
+          onDrag={onDrag}
+          borderSize={size}
+          slide={slide}
+        ></Borders>
       )}
 
-      {o.type === "image" && (
-        <img
-          draggable={false}
-          tabIndex={0}
-          onFocus={() => setFocusedObjId(o.id)}
-          onBlur={() => setFocusedObjId(null)}
-          ref={(elm) => {
-            objRefs.current[o.id] = elm;
-          }}
-          className={styles["image-field"]}
-          style={{ top: o.y + "px", left: o.x + "px", width: o.w, height: o.h }}
-          src={o.src}
-          onMouseDown={(e: React.MouseEvent) =>
-            setDragAndDrop(e, o.id, o.w, o.h, slideId, objRefs, setFocusedObjId)
-          }
-        ></img>
-      )}
-      {isFocused && <DragPoints focusedObj={o} refs={pointsRefs}></DragPoints>}
-    </div>
+      <div
+        ref={(elm) => {
+          ref.current = elm;
+        }}
+        tabIndex={0}
+        draggable={false}
+        className={styles["slide-object"]}
+        onFocus={() => dispatch(addObjectToSelection, o.id, slide.id)}
+        onBlur={() => dispatch(removeObjectFromSelection, o.id, slide.id)}
+        style={{
+          left: `${size.x}px`,
+          top: `${size.y}px`,
+          width: `${size.w}px`,
+          height: `${size.h}px`,
+        }}
+      >
+        {o.type === "text" && (
+          <button
+            onMouseDown={() =>
+              dispatch(editText, slide.id, o.id, Math.random())
+            }
+            className={styles["slide-object-content"]}
+            style={{
+              left: `${size.x}px`,
+              top: `${size.y}px`,
+              width: `${size.w}px`,
+              height: `${size.h}px`,
+            }}
+          >
+            {o.text}
+          </button>
+        )}
+        {o.type === "image" && (
+          <img
+            src={o.src}
+            tabIndex={0}
+            draggable={false}
+            className={styles["slide-object-content"]}
+            // onFocus={() => dispatch(addObjectToSelection, o.id, slide.id)}
+            // onBlur={() => dispatch(removeObjectFromSelection, o.id, slide.id)}
+            onMouseDown={(e: React.MouseEvent) => {
+              onMouseDown(e, onDrag);
+              ref.current?.focus();
+            }}
+            style={{
+              left: size.x,
+              top: size.y,
+              width: size.w,
+              height: size.h,
+            }}
+          ></img>
+        )}
+      </div>
+    </>
   );
 }
-
 export default SlideObject;

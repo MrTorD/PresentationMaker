@@ -1,83 +1,107 @@
-import { useEffect, useState } from "react";
-import { dispatch } from "./Presentation";
-import { changeObjPositon } from "./functions";
-import type { ElementsRef } from "../views/WorkingArea/WorkingArea";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-export function useDragAndDrop() {
-  const handleMouseUp = () => {
-    setProps(null);
-  };
+export type Size = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
 
-  const [props, setProps] = useState<{
-    objId: string;
-    elm: HTMLElement;
-    shiftX: number;
-    shiftY: number;
-    w: number;
-    h: number;
-    slideId: string | null;
-    objRefs: React.RefObject<ElementsRef>;
-    parent: HTMLElement | null;
-    setFocusedObjId: (value: React.SetStateAction<string | null>) => void;
-  } | null>(null);
+type UpdatedSize = {
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+};
+
+export type onDragFunction = (
+  delta: { x: number; y: number },
+  startSize: { x: number; y: number; w: number; h: number },
+) => UpdatedSize;
+
+type useDragAndDropArgs = {
+  startX: number;
+  startY: number;
+  startW: number;
+  startH: number;
+  maxX: number;
+  maxY: number;
+  onFinish: (newSize: Size) => void;
+};
+
+type useDragAndDropReturn = {
+  size: Size;
+  onMouseDown: (e: React.MouseEvent, onDrag: onDragFunction) => void;
+};
+
+export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
+  const { startX, startY, startW, startH, maxX, maxY, onFinish } = args;
+
+  const isDragging = useRef(false);
+  const onDragRef = useRef<onDragFunction | null>(null);
+  const [size, setSize] = useState<Size>({
+    x: startX,
+    y: startY,
+    w: startW,
+    h: startH,
+  });
+
+  const startPos = useRef({ x: 0, y: 0 });
+  const startSize = useRef({ x: 0, y: 0, w: 0, h: 0 });
+  const onFinishRef = useRef(onFinish);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (props === null || props.elm === null || props.parent === null) return;
-      const x = e.pageX - props.parent.offsetLeft - props.shiftX;
-      const y = e.pageY - props.parent.offsetTop - props.shiftY;
-      const maxX = props.parent.offsetWidth - props.elm.offsetWidth;
-      const maxY = props.parent.offsetHeight - props.elm.offsetHeight;
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
-      props.setFocusedObjId(props.objId);
-      dispatch(
-        changeObjPositon,
-        props.slideId,
-        props.objId,
-        Math.max(0, Math.min(x, maxX)),
-        Math.max(0, Math.min(y, maxY)),
-        props.w,
-        props.h,
-      );
-    };
-    if (props !== null) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-    }
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [props]);
+  const onMouseDown = (e: React.MouseEvent, onDrag: onDragFunction) => {
+    e.preventDefault();
+    startSize.current = { x: size.x, y: size.y, w: size.w, h: size.h };
+    startPos.current = { x: e.clientX, y: e.clientY };
+    isDragging.current = true;
+    onDragRef.current = onDrag;
+  };
 
-  return (
-    e: React.MouseEvent,
-    objId: string | null,
-    w: number,
-    h: number,
-    slideId: string,
-    objRefs: React.RefObject<ElementsRef>,
-    setFocusedObjId: (value: React.SetStateAction<string | null>) => void,
-  ) => {
-    if (objId === null) return;
-    const elm = objRefs.current[objId];
-    if (elm === null) return;
+  const onMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (isDragging.current === true && onDragRef.current) {
+        const delta = {
+          x: e.clientX - startPos.current.x,
+          y: e.clientY - startPos.current.y,
+        };
+        setSize((prevSize) => {
+          const newSize = onDragRef.current!(delta, startSize.current);
+          if (newSize.x) newSize.x = Math.max(0, Math.min(newSize.x, maxX));
+          if (newSize.y) newSize.y = Math.max(0, Math.min(newSize.y, maxY));
+          return {
+            ...prevSize,
+            ...newSize,
+          };
+        });
+      }
+    },
+    [maxX, maxY],
+  );
 
-    const rect = elm.getBoundingClientRect();
-    const shiftX = e.clientX - rect.left;
-    const shiftY = e.clientY - rect.top;
-
-    setProps({
-      objId,
-      slideId,
-      objRefs,
-      elm,
-      shiftX,
-      shiftY,
-      w,
-      h,
-      parent: elm.offsetParent as HTMLElement | null,
-      setFocusedObjId,
+  const onMouseUp = useCallback(() => {
+    isDragging.current = false;
+    setSize((finalSize) => {
+      onFinishRef.current(finalSize);
+      return finalSize;
     });
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
+    return () => {
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+    };
+  }, [onMouseMove, onMouseUp]);
+
+  return {
+    size,
+    onMouseDown,
   };
 }

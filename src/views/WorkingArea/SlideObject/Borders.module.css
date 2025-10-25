@@ -1,0 +1,29 @@
+:export {
+  width: 12px;
+  height: 12px;
+}
+
+.border {
+  position: absolute;
+  background-color: white;
+  cursor: move;
+  z-index: 1;
+}
+
+.resize-point {
+  position: absolute;
+  display: flex;
+  background-color: white;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  user-select: none;
+  cursor: move;
+  z-index: 1;
+  outline: solid 2px grey;
+}
+
+.resize-point:hover {
+  background-color: #646cff;
+}

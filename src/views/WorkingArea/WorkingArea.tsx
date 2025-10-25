@@ -1,39 +1,36 @@
-import { useRef, useState } from "react";
 import { addImage, addSlide, addText } from "../../stock/functions.js";
 import { dispatch } from "../../stock/Presentation.js";
 import type { Slide } from "../../stock/types.js";
 import styles from "./WorkingArea.module.css";
 import SlideObject from "./SlideObject/SlideObject.tsx";
-import { useDragAndDrop } from "../../stock/useDragAndDrop.ts";
+import type { Selection } from "../../stock/types.js";
 
 type WorkingAreaProps = {
+  selection: Selection;
   slide?: Slide;
   width: number;
   height: number;
 };
 
-export type ElementsRef = Record<string, HTMLElement | null>;
+// export type ElementsRef = Record<string, HTMLElement | null>;
 
 function WorkingArea(props: WorkingAreaProps) {
+  const selection = props.selection;
   const slide = props.slide;
   const width = props.width;
   const height = props.height;
 
-  const setDragAndDrop = useDragAndDrop();
-  const objRefs = useRef<ElementsRef>({});
-  const [focusedObjId, setFocusedObjId] = useState<string | null>(null);
-
   const slideObjects = slide?.slideObjects.map((o) => (
-    <div key={o.id}>
-      <SlideObject
-        o={o}
-        slideId={slide.id}
-        objRefs={objRefs}
-        isFocused={o.id === focusedObjId}
-        setFocusedObjId={setFocusedObjId}
-        setDragAndDrop={setDragAndDrop}
-      ></SlideObject>
-    </div>
+    <SlideObject
+      key={o.id}
+      o={o}
+      slide={{ id: slide.id, width, height }}
+      isFocused={
+        selection.objsInfo.find(
+          (info) => info.objId === o.id && info.slideId === slide.id,
+        ) !== undefined
+      }
+    ></SlideObject>
   ));
 
   return (

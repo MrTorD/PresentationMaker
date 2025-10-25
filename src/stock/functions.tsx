@@ -5,7 +5,7 @@ import type {
   Color,
   Picture,
   ImageField,
-  Object,
+  BaseObject,
 } from "./types";
 
 export function createPresentation(name: string): Presentation {
@@ -16,6 +16,10 @@ export function createPresentation(name: string): Presentation {
       index: 0,
       width: 1100,
       height: 750,
+    },
+    selection: {
+      slidesId: [],
+      objsInfo: [],
     },
   };
 }
@@ -105,7 +109,7 @@ export function addText(
   font: string,
   size: number,
 ): Presentation {
-  const obj: Object = { x, y, w, h, id: crypto.randomUUID() };
+  const obj: BaseObject = { x, y, w, h, id: crypto.randomUUID() };
   const t: TextField = { ...obj, text, font, size, type: "text" };
   const slides = p.slides;
   let slide = p.slides.find((s) => s.id == sId);
@@ -149,7 +153,7 @@ export function addImage(
   h: number,
   src: string,
 ): Presentation {
-  const obj: Object = { x, y, w, h, id: crypto.randomUUID() };
+  const obj: BaseObject = { x, y, w, h, id: crypto.randomUUID() };
   const image: ImageField = { ...obj, type: "image", src };
   const slides = p.slides;
   let slide = p.slides.find((s) => s.id == sId);
@@ -192,12 +196,13 @@ export function editText(
   text: string,
 ): Presentation {
   const slides = p.slides;
-  const slide = slides.find((s) => (s.id = sId));
-  let t = slide?.slideObjects.find((t) => t.id == tId);
+  const slide = slides.find((s) => s.id == sId);
+  const t = slide?.slideObjects.find((t) => t.id == tId);
 
-  if (slide && t && t.type == "text") {
-    t = { ...t, text };
-    return { ...p, slides };
+  if (slide && t && t.type === "text") {
+    slide.slideObjects[slide.slideObjects.indexOf(t)] = { ...t, text };
+    slides[slides.indexOf(slide)] = { ...slide };
+    return { ...p };
   }
   return p;
 }
@@ -209,7 +214,7 @@ export function changeTextSize(
   size: number,
 ): Presentation {
   const slides = p.slides;
-  const slide = slides.find((s) => (s.id = sId));
+  const slide = slides.find((s) => s.id == sId);
   let t = slide?.slideObjects.find((t) => t.id == tId);
 
   if (slide && t && t.type == "text") {
@@ -226,7 +231,7 @@ export function changeFont(
   font: string,
 ): Presentation {
   const slides = p.slides;
-  const slide = slides.find((s) => (s.id = sId));
+  const slide = slides.find((s) => s.id == sId);
   let t = slide?.slideObjects.find((t) => t.id == tId);
 
   if (slide && t && t.type == "text") {
@@ -252,4 +257,44 @@ export function changeBackground(
     };
   }
   return p;
+}
+
+export function addSlideToSelection(
+  p: Presentation,
+  sId: string,
+): Presentation {
+  return {
+    ...p,
+    selection: { ...p.selection, slidesId: [...p.selection.slidesId, sId] },
+  };
+}
+
+export function addObjectToSelection(
+  p: Presentation,
+  objId: string,
+  slideId: string,
+): Presentation {
+  return {
+    ...p,
+    selection: {
+      ...p.selection,
+      objsInfo: [...p.selection.objsInfo, { objId, slideId }],
+    },
+  };
+}
+
+export function removeObjectFromSelection(
+  p: Presentation,
+  objId: string,
+  slideId: string,
+): Presentation {
+  return {
+    ...p,
+    selection: {
+      ...p.selection,
+      objsInfo: p.selection.objsInfo.filter(
+        (info) => info.objId !== objId && info.slideId !== slideId,
+      ),
+    },
+  };
 }

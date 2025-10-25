@@ -1,28 +1,18 @@
-.text-field {
+.slide-object {
   background-color: transparent;
   position: absolute;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  z-index: 0;
+  user-select: none;
 }
 
-.text-field:hover {
-  cursor: pointer;
-  border-color: #646cff;
-}
-
-.image-field {
+.slide-object-content {
+  display: flex;
+  z-index: 0;
   background-color: transparent;
-  position: absolute;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  user-select: none;
 }
 
-.image-field:hover {
+.slide-object-content:hover {
   cursor: pointer;
-  border-color: #646cff;
-}
-
-.image-field:focus,
-.image-field:focus-visible {
-  outline: 40px auto -webkit-focus-ring-color;
+  outline: solid 1px #646cff;
 }

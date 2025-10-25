@@ -27,6 +27,7 @@ function App(props: PresentationProps) {
       <div className={styles["working-space"]}>
         <SlideList presentation={p} />
         <WorkingArea
+          selection={p.selection}
           slide={p.slides[p.mainSlide.index]}
           width={p.mainSlide.width}
           height={p.mainSlide.height}

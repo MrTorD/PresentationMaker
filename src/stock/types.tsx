@@ -6,6 +6,7 @@ export type Presentation = {
     width: number;
     height: number;
   };
+  selection: Selection;
 };
 
 export type Slide = {
@@ -32,12 +33,12 @@ export type Picture = {
   src: string;
 };
 
-export type ImageField = Object & {
+export type ImageField = BaseObject & {
   type: "image";
   src: string;
 };
 
-export type TextField = Object & {
+export type TextField = BaseObject & {
   text: string;
   font: string;
   size: number;
@@ -46,7 +47,7 @@ export type TextField = Object & {
 
 export type SlideObject = TextField | ImageField;
 
-export type Object = {
+export type BaseObject = {
   x: number;
   y: number;
   w: number;
