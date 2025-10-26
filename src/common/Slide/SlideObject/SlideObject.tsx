@@ -2,12 +2,11 @@ import styles from "./SlideObject.module.css";
 import type { ImageField, TextField } from "../../../stock/types";
 import { useRef } from "react";
 import { useDragAndDrop, type Size } from "../../../stock/useDragAndDrop";
-import Borders from "./Borders";
+import Borders from "./Borders/Borders";
 import { dispatch } from "../../../stock/Presentation";
 import {
   addObjectToSelection,
   changeObjPositon,
-  editText,
   removeObjectFromSelection,
 } from "../../../stock/functions";
 
@@ -88,15 +87,14 @@ function SlideObject(props: SlideObjectProps) {
       >
         {o.type === "text" && (
           <button
-            onMouseDown={() =>
-              dispatch(editText, slide.id, o.id, Math.random())
-            }
             className={styles["slide-object-content"]}
             style={{
               left: `${size.x}px`,
               top: `${size.y}px`,
               width: `${size.w}px`,
               height: `${size.h}px`,
+              font: o.font,
+              fontSize: o.size,
             }}
           >
             {o.text}
@@ -108,8 +106,6 @@ function SlideObject(props: SlideObjectProps) {
             tabIndex={0}
             draggable={false}
             className={styles["slide-object-content"]}
-            // onFocus={() => dispatch(addObjectToSelection, o.id, slide.id)}
-            // onBlur={() => dispatch(removeObjectFromSelection, o.id, slide.id)}
             onMouseDown={(e: React.MouseEvent) => {
               onMouseDown(e, onDrag);
               ref.current?.focus();

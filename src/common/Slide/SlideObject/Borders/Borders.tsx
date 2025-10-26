@@ -1,14 +1,14 @@
 import styles from "./Borders.module.css";
-import type { ImageField, TextField } from "../../../stock/types.js";
+import type { ImageField, TextField } from "../../../../stock/types.js";
 import {
   type onDragFunction,
   type Size,
-} from "../../../stock/useDragAndDrop.js";
-import { dispatch } from "../../../stock/Presentation.js";
+} from "../../../../stock/useDragAndDrop.js";
+import { dispatch } from "../../../../stock/Presentation.js";
 import {
   addObjectToSelection,
   removeObjectFromSelection,
-} from "../../../stock/functions.js";
+} from "../../../../stock/functions.js";
 
 type BordersProps = {
   slide: {

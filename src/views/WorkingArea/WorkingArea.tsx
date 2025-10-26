@@ -1,41 +1,23 @@
-import { addImage, addSlide, addText } from "../../stock/functions.js";
+import { addSlide } from "../../stock/functions.js";
 import { dispatch } from "../../stock/Presentation.js";
-import type { Slide } from "../../stock/types.js";
+import type { Presentation } from "../../stock/types.js";
 import styles from "./WorkingArea.module.css";
-import SlideObject from "./SlideObject/SlideObject.tsx";
-import type { Selection } from "../../stock/types.js";
+import SlideView from "../../common/Slide/SlideView.tsx";
 
 type WorkingAreaProps = {
-  selection: Selection;
-  slide?: Slide;
-  width: number;
-  height: number;
+  presentation: Presentation;
 };
 
-// export type ElementsRef = Record<string, HTMLElement | null>;
-
 function WorkingArea(props: WorkingAreaProps) {
-  const selection = props.selection;
-  const slide = props.slide;
-  const width = props.width;
-  const height = props.height;
+  const p = props.presentation;
 
-  const slideObjects = slide?.slideObjects.map((o) => (
-    <SlideObject
-      key={o.id}
-      o={o}
-      slide={{ id: slide.id, width, height }}
-      isFocused={
-        selection.objsInfo.find(
-          (info) => info.objId === o.id && info.slideId === slide.id,
-        ) !== undefined
-      }
-    ></SlideObject>
-  ));
+  const slide = p.slides[p.mainSlide.index];
+  const width = p.mainSlide.width;
+  const height = p.mainSlide.height;
+  const selection = p.selection;
 
   return (
     <div className={styles["main-slide"]} style={{ width, height }}>
-      {slideObjects}
       {!slide ? (
         <div
           className={styles["create-slide"]}
@@ -44,88 +26,17 @@ function WorkingArea(props: WorkingAreaProps) {
         >
           Создать слайд
         </div>
-      ) : slide.background.type === "picture" ? (
-        <img
-          draggable={false}
-          onClick={(e) => {
-            const elm = e.target as HTMLElement;
-            const w = 300;
-            const h = 200;
-            const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
-            const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
-            const isText = confirm(
-              "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
-            );
-            if (isText) {
-              dispatch(
-                addText,
-                slide.id,
-                x,
-                y,
-                w,
-                h,
-                prompt("Введите текст", "example"),
-                "Times New Roman",
-                40,
-              );
-            } else {
-              dispatch(
-                addImage,
-                slide.id,
-                x,
-                y,
-                w,
-                h,
-                prompt("Введите URL картинки"),
-              );
-            }
-          }}
-          src={slide.background.src}
+      ) : (
+        <SlideView
+          slide={slide}
+          selection={selection}
           width={width}
           height={height}
-        ></img>
-      ) : (
-        slide.background.type === "color" && (
-          <div
-            onClick={(e) => {
-              const elm = e.target as HTMLElement;
-              const w = 300;
-              const h = 200;
-              const x = e.clientX - elm.getBoundingClientRect().left - w / 2;
-              const y = e.clientY - elm.getBoundingClientRect().top - h / 2;
-              const isText = confirm(
-                "Вы хотите добавить текст?\n (ОК - для текста, Отмена - для картинки)",
-              );
-              if (isText) {
-                dispatch(
-                  addText,
-                  slide.id,
-                  x,
-                  y,
-                  w,
-                  h,
-                  prompt("Введите текст", "example"),
-                  "Times New Roman",
-                  40,
-                );
-              } else {
-                dispatch(
-                  addImage,
-                  slide.id,
-                  x,
-                  y,
-                  w,
-                  h,
-                  prompt("Введите URL картинки"),
-                );
-              }
-            }}
-            style={{ backgroundColor: slide.background.src, width, height }}
-          ></div>
-        )
+          scale={1}
+          isThumbnail={false}
+        ></SlideView>
       )}
     </div>
   );
 }
-
 export default WorkingArea;

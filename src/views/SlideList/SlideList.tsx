@@ -1,6 +1,7 @@
+import SlideView from "../../common/Slide/SlideView.tsx";
 import { changeMainSlide } from "../../stock/functions.tsx";
 import { dispatch } from "../../stock/Presentation.ts";
-import type { Presentation, Slide } from "../../stock/types.tsx";
+import type { Presentation } from "../../stock/types.tsx";
 import styles from "./SlideList.module.css";
 
 type SlideListProps = {
@@ -9,7 +10,12 @@ type SlideListProps = {
 
 function SlideList(props: SlideListProps) {
   const p = props.presentation;
-  const slides: Array<Slide> = p.slides;
+
+  const width = 300;
+  const height = 200;
+
+  const selection = p.selection;
+  const slides = p.slides;
   const slideList = slides.map((slide) => (
     <li
       className={
@@ -19,37 +25,19 @@ function SlideList(props: SlideListProps) {
       }
       key={slide.id}
       onClick={() => {
-        dispatch(changeMainSlide, slides.indexOf(slide), 1100, 750);
+        dispatch(changeMainSlide, slides.indexOf(slide));
       }}
     >
-      {slide.background.type === "picture" && (
-        <img
-          className={styles["background-min"]}
-          draggable={false}
-          src={slide.background.src}
-          style={
-            slide.id === p.slides[p.mainSlide.index]?.id
-              ? {
-                  borderColor: "rgba(192, 13, 0, 0.69)",
-                }
-              : {}
-          }
-        ></img>
-      )}
-      {slide.background.type === "color" && (
-        <div
-          className={styles["background-min"]}
-          draggable={false}
-          style={
-            slide.id === p.slides[p.mainSlide.index]?.id
-              ? {
-                  backgroundColor: slide.background.src,
-                  borderColor: "rgba(192, 13, 0, 0.69)",
-                }
-              : { backgroundColor: slide.background.src }
-          }
-        ></div>
-      )}
+      <div className={styles["temp"]}>
+        <SlideView
+          slide={slide}
+          selection={selection}
+          width={width}
+          height={height}
+          scale={width / p.mainSlide.width}
+          isThumbnail={true}
+        ></SlideView>
+      </div>
     </li>
   ));
 

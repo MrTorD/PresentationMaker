@@ -1,0 +1,13 @@
+.thumbnail {
+  background-color: transparent;
+  position: absolute;
+  user-select: none;
+  pointer-events: none;
+}
+
+.thumbnail-content {
+  display: flex;
+  background-color: transparent;
+  user-select: none;
+  pointer-events: none;
+}

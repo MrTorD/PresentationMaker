@@ -34,8 +34,8 @@ export function changeName(p: Presentation, name: string): Presentation {
 export function changeMainSlide(
   p: Presentation,
   i: number,
-  width: number,
-  height: number,
+  width: number = p.mainSlide.width,
+  height: number = p.mainSlide.height,
 ): Presentation {
   return {
     ...p,

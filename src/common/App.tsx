@@ -12,6 +12,7 @@ type PresentationProps = {
 
 function App(props: PresentationProps) {
   const p = props.presentation;
+
   useEffect(() => {
     document.title = p.name + " - Presentation";
   }, [p.name]);
@@ -26,12 +27,7 @@ function App(props: PresentationProps) {
       <ToolBar presentation={p} />
       <div className={styles["working-space"]}>
         <SlideList presentation={p} />
-        <WorkingArea
-          selection={p.selection}
-          slide={p.slides[p.mainSlide.index]}
-          width={p.mainSlide.width}
-          height={p.mainSlide.height}
-        />
+        <WorkingArea presentation={p} />
       </div>
     </>
   );
