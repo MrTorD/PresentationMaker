@@ -24,8 +24,6 @@ type useDragAndDropArgs = {
   startY: number;
   startW: number;
   startH: number;
-  maxX: number;
-  maxY: number;
   onFinish: (newSize: Size) => void;
 };
 
@@ -35,9 +33,9 @@ type useDragAndDropReturn = {
 };
 
 export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
-  const { startX, startY, startW, startH, maxX, maxY, onFinish } = args;
+  const { startX, startY, startW, startH, onFinish } = args; //maxX, maxY, onFinish } = args;
 
-  const isDragging = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
   const onDragRef = useRef<onDragFunction | null>(null);
   const [size, setSize] = useState<Size>({
     x: startX,
@@ -49,30 +47,38 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
   const startPos = useRef({ x: 0, y: 0 });
   const startSize = useRef({ x: 0, y: 0, w: 0, h: 0 });
   const onFinishRef = useRef(onFinish);
+  const sizeRef = useRef(size);
 
   useEffect(() => {
     onFinishRef.current = onFinish;
   }, [onFinish]);
 
+  useEffect(() => {
+    sizeRef.current = size;
+  }, [size]);
+
   const onMouseDown = (e: React.MouseEvent, onDrag: onDragFunction) => {
     e.preventDefault();
-    startSize.current = { x: size.x, y: size.y, w: size.w, h: size.h };
+    startSize.current = {
+      x: sizeRef.current.x,
+      y: sizeRef.current.y,
+      w: sizeRef.current.w,
+      h: sizeRef.current.h,
+    };
     startPos.current = { x: e.clientX, y: e.clientY };
-    isDragging.current = true;
+    setIsDragging(true);
     onDragRef.current = onDrag;
   };
 
   const onMouseMove = useCallback(
     (e: MouseEvent) => {
-      if (isDragging.current === true && onDragRef.current) {
+      if (isDragging === true && onDragRef.current) {
         const delta = {
           x: e.clientX - startPos.current.x,
           y: e.clientY - startPos.current.y,
         };
         setSize((prevSize) => {
           const newSize = onDragRef.current!(delta, startSize.current);
-          if (newSize.x) newSize.x = Math.max(0, Math.min(newSize.x, maxX));
-          if (newSize.y) newSize.y = Math.max(0, Math.min(newSize.y, maxY));
           return {
             ...prevSize,
             ...newSize,
@@ -80,25 +86,22 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
         });
       }
     },
-    [maxX, maxY],
+    [isDragging],
   );
 
   const onMouseUp = useCallback(() => {
-    isDragging.current = false;
-    setSize((finalSize) => {
-      onFinishRef.current(finalSize);
-      return finalSize;
-    });
+    setIsDragging(false);
+    onFinishRef.current(sizeRef.current);
   }, []);
 
   useEffect(() => {
-      document.addEventListener("mousemove", onMouseMove);
-      document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
     return () => {
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", onMouseUp);
     };
-  }, [onMouseMove, onMouseUp]);
+  }, [isDragging, onMouseMove, onMouseUp]);
 
   return {
     size,

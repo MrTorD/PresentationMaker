@@ -31,8 +31,6 @@ function SlideObject(props: SlideObjectProps) {
     startY: o.y,
     startW: o.w,
     startH: o.h,
-    maxX: slide.width - o.w,
-    maxY: slide.height - o.h,
     onFinish: (newSize: Size) =>
       dispatch(
         changeObjPositon,

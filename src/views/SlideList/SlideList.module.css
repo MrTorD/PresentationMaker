@@ -36,29 +36,6 @@
   border: 4px solid rgb(192 13 0 / 69%);
 }
 
-/* .slide::marker, .selected-slide::marker{
-  position: absolute;
-  order: -1;
-} */
-
-/* .selected-slide::marker {
-  color: rgb(255 78 24 / 92.5%);
-} */
-
-/* .background-min {
-  display: flex;
-  height: 200px;
-  width: 300px;
-  margin: 5px;
-  cursor: pointer;
-  border-radius: 8px;
-  border: 4px solid transparent;
-} */
-
-/* .background-min:hover {
-  border-color: #646cff;
-} */
-
 .slide:hover {
   border-color: #646cff;
 }

@@ -1,4 +1,4 @@
-import type { ImageField, TextField } from "../../../stock/types"
+import type { ImageField, TextField } from "../../../stock/types";
 import styles from "./Thumbnail.module.css";
 
 type ThumbnailProps = {

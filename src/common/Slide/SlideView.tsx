@@ -1,6 +1,7 @@
 import type { Slide, Selection } from "../../stock/types.js";
 import Thumbnail from "./Thumbnail/Thumbnail.js";
 import SlideObject from "./SlideObject/SlideObject.js";
+import styles from "./SlideView.module.css";
 
 type SlideViewProps = {
   slide: Slide;
@@ -39,7 +40,7 @@ function SlideView(props: SlideViewProps) {
   ));
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className={isThumbnail ? styles["slide"] : ""}>
       {slide.background.type === "picture" && (
         <div
           draggable={false}
