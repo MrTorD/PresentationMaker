@@ -8,14 +8,18 @@ import type {
   BaseObject,
 } from "./types";
 
-export function createPresentation(name: string): Presentation {
+export function createPresentation(
+  name: string,
+  mainSlideWidth: number = 1100,
+  mainSlideHeight: number = 750,
+): Presentation {
   return {
     name,
     slides: [],
     mainSlide: {
       index: 0,
-      width: 1100,
-      height: 750,
+      width: mainSlideWidth,
+      height: mainSlideHeight,
     },
     selection: {
       slidesId: [],
@@ -77,24 +81,32 @@ export function removeSlide(p: Presentation, id: string): Presentation {
 
 export function changeSlidePosition(
   p: Presentation,
-  sId1: string,
-  sId2: string,
+  sId: string,
+  newI: number,
+  isNewMainSlide?: boolean,
 ): Presentation {
   const slides = p.slides;
-  const s1 = slides.find((s) => s.id == sId1);
-  const s2 = slides.find((s) => s.id == sId2);
+  const slide = p.slides.find((s) => s.id == sId);
 
-  if (s1 && s2) {
-    const i1 = slides.indexOf(s1);
-    const i2 = slides.indexOf(s2);
-    slides[i1] = s2;
-    slides[i2] = s1;
+  if (newI < 0) newI = 0;
+
+  if (slide) {
+    slides.splice(slides.indexOf(slide), 1);
+
+    if (slides[newI] == undefined) slides.push(slide);
+    else slides.splice(newI, 0, slide);
+
+    const mainSlide: { index: number; width: number; height: number } = {
+      ...p.mainSlide,
+      index: isNewMainSlide ? newI : p.mainSlide.index,
+    };
+
     return {
       ...p,
+      mainSlide,
       slides,
     };
   }
-
   return p;
 }
 

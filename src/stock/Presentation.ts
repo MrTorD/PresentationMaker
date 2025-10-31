@@ -4,7 +4,7 @@ import {
   addSlide,
   addText,
   addImage,
-} from "./functions.tsx";
+} from "./functions.ts";
 
 const handlers: Array<() => void> = [];
 

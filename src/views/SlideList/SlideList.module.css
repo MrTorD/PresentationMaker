@@ -1,41 +1,10 @@
 .slide-list {
   display: flex;
   flex-direction: column;
-  margin: 30px;
+  position: relative;
+  padding-top: 10px;
   height: 750px;
   overflow: auto;
   min-width: 350px;
-}
-
-.slide,
-.selected-slide {
-  position: relative;
-  height: 200px;
-  width: 300px;
-  margin: 5px;
-  cursor: pointer;
-  border-radius: 8px;
-  border: 4px solid transparent;
-  user-select: none;
-}
-
-.temp {
-  position: relative;
-}
-
-.slide::marker,
-.selected-slide::marker {
-  position: absolute;
-}
-
-.selected-slide::marker {
-  color: rgb(255 78 24 / 92.5%);
-}
-
-.selected-slide {
-  border: 4px solid rgb(192 13 0 / 69%);
-}
-
-.slide:hover {
-  border-color: #646cff;
+  list-style-type: decimal;
 }

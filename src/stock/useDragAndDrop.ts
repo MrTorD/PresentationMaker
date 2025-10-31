@@ -20,11 +20,14 @@ export type onDragFunction = (
 ) => UpdatedSize;
 
 type useDragAndDropArgs = {
-  startX: number;
-  startY: number;
-  startW: number;
-  startH: number;
-  onFinish: (newSize: Size) => void;
+  startX?: number;
+  startY?: number;
+  startW?: number;
+  startH?: number;
+  isResetingSize?: boolean;
+  onFinish: (
+    newSize: Size,
+  ) => void;
 };
 
 type useDragAndDropReturn = {
@@ -33,15 +36,15 @@ type useDragAndDropReturn = {
 };
 
 export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
-  const { startX, startY, startW, startH, onFinish } = args; //maxX, maxY, onFinish } = args;
+  const { startX, startY, startW, startH, isResetingSize, onFinish } = args;
 
   const [isDragging, setIsDragging] = useState(false);
   const onDragRef = useRef<onDragFunction | null>(null);
   const [size, setSize] = useState<Size>({
-    x: startX,
-    y: startY,
-    w: startW,
-    h: startH,
+    x: startX || 0,
+    y: startY || 0,
+    w: startW || 0,
+    h: startH || 0,
   });
 
   const startPos = useRef({ x: 0, y: 0 });
@@ -56,6 +59,16 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
   useEffect(() => {
     sizeRef.current = size;
   }, [size]);
+
+  useEffect(() => {
+    if (isResetingSize)
+      setSize({
+        x: startX || 0,
+        y: startY || 0,
+        w: startW || 0,
+        h: startH || 0,
+      });
+  }, [isResetingSize, isDragging, startX, startY, startW, startH]);
 
   const onMouseDown = (e: React.MouseEvent, onDrag: onDragFunction) => {
     e.preventDefault();
@@ -90,9 +103,11 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
   );
 
   const onMouseUp = useCallback(() => {
-    setIsDragging(false);
-    onFinishRef.current(sizeRef.current);
-  }, []);
+    if (isDragging) {
+      setIsDragging(false);
+      onFinishRef.current(sizeRef.current);
+    }
+  }, [isDragging]);
 
   useEffect(() => {
     document.addEventListener("mousemove", onMouseMove);
@@ -101,7 +116,7 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", onMouseUp);
     };
-  }, [isDragging, onMouseMove, onMouseUp]);
+  }, [isDragging, onMouseMove, onMouseUp, isResetingSize]);
 
   return {
     size,

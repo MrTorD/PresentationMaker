@@ -25,9 +25,9 @@ function App(props: PresentationProps) {
   return (
     <>
       <ToolBar presentation={p} />
-      <div className={styles["working-space"]}>
+      <div className={styles["working-area"]}>
         <SlideList presentation={p} />
-        <WorkingArea presentation={p} />
+        <WorkingArea presentation={p} width={1300} height={800} />
       </div>
     </>
   );

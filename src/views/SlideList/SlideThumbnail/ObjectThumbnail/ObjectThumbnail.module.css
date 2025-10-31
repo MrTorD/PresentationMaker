@@ -1,8 +1,13 @@
-.thumbnail {
+.selected-object-thumbnail,
+.object-thumbnail {
   background-color: transparent;
   position: absolute;
   user-select: none;
   pointer-events: none;
+}
+
+.selected-object-thumbnail {
+  z-index: 1;
 }
 
 .thumbnail-content {

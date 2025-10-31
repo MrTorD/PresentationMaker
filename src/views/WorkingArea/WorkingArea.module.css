@@ -1,3 +1,12 @@
+.working-area {
+  position: relative;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 15px;
+}
+
 .main-slide {
   position: relative;
 }
