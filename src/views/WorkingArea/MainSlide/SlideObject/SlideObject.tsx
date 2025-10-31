@@ -97,6 +97,10 @@ function SlideObject(props: SlideObjectProps) {
               ...defaultStyle,
               font: o.font,
               fontSize: o.size,
+              width: size.w < 0 ? -size.w : size.w,
+              height: size.h < 0 ? -size.h : size.h,
+              left: size.w < 0 ? size.x + size.w : size.x,
+              top: size.h < 0 ? size.y + size.h : size.y,
             }}
           >
             {o.text}

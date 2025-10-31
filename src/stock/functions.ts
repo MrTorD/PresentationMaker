@@ -43,6 +43,7 @@ export function changeMainSlide(
 ): Presentation {
   return {
     ...p,
+    selection: { ...p.selection, objsInfo: [] },
     mainSlide: {
       index: i,
       width: width,
