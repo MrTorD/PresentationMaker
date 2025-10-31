@@ -78,7 +78,7 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
       w: sizeRef.current.w,
       h: sizeRef.current.h,
     };
-    startPos.current = { x: e.clientX, y: e.clientY };
+    startPos.current = { x: e.pageX, y: e.pageY };
     setIsDragging(true);
     onDragRef.current = onDrag;
   };
@@ -87,8 +87,8 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
     (e: MouseEvent) => {
       if (isDragging === true && onDragRef.current) {
         const delta = {
-          x: e.clientX - startPos.current.x,
-          y: e.clientY - startPos.current.y,
+          x: e.pageX - startPos.current.x,
+          y: e.pageY - startPos.current.y,
         };
         setSize((prevSize) => {
           const newSize = onDragRef.current!(delta, startSize.current);

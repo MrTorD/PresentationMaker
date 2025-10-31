@@ -1,6 +1,5 @@
 import type { Slide, Presentation } from "../../../stock/types.js";
 import SlideObject from "./SlideObject/SlideObject.js";
-import styles from "./MainSlide.module.css";
 
 type MainSlideProps = {
   presentation: Presentation;
@@ -11,6 +10,7 @@ type MainSlideProps = {
 
 function MainSlide(props: MainSlideProps) {
   //TODO: Возможно сделать ограничение для объекта, чтобы он оставался в пределах слайда?
+  //Полосы прокрутки?
   const p = props.presentation;
   const slide = props.slide;
   const width = props.width;
@@ -48,7 +48,7 @@ function MainSlide(props: MainSlideProps) {
   );
 
   return (
-    <div className={styles["slide"]}>
+    <div>
       {slideBackground}
       {slideObjects}
     </div>
