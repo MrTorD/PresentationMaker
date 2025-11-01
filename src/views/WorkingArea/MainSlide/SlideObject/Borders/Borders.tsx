@@ -27,6 +27,10 @@ type BordersProps = {
     onDrag: onDragFunction,
   ) => void;
   onDrag: onDragFunction;
+  startGroupDragging: (
+    e: React.MouseEvent<Element, MouseEvent>,
+    onDrag: onDragFunction,
+  ) => void;
 };
 
 function Borders(props: BordersProps) {
@@ -35,6 +39,7 @@ function Borders(props: BordersProps) {
   const size = props.borderSize;
   const onMouseDown = props.onMouseDown;
   const onDrag = props.onDrag;
+  const startGroupDragging = props.startGroupDragging;
 
   if (focusedObj == null) return;
 
@@ -84,7 +89,9 @@ function Borders(props: BordersProps) {
         onBlur={() =>
           dispatch(removeObjectFromSelection, focusedObj.id, slide.id)
         }
-        onMouseDown={(e: React.MouseEvent) => onMouseDown(e, onDrag)}
+        onMouseDown={(e: React.MouseEvent) => {
+          startGroupDragging(e, onDrag);
+        }}
         style={{
           left: bProps.w < 0 ? bProps.x + bProps.w : bProps.x,
           top: bProps.h < 0 ? bProps.y + bProps.h : bProps.y,

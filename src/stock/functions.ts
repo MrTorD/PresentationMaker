@@ -274,24 +274,30 @@ export function changeBackground(
 
 export function addSlideToSelection(
   p: Presentation,
-  sId: string,
+  ...sIds: string[]
 ): Presentation {
   return {
     ...p,
-    selection: { ...p.selection, slidesId: [...p.selection.slidesId, sId] },
+    selection: { ...p.selection, slidesId: [...p.selection.slidesId, ...sIds] },
   };
 }
 
 export function addObjectToSelection(
   p: Presentation,
-  objId: string,
   slideId: string,
+  clearPrevious: boolean,
+  ...objIds: string[]
 ): Presentation {
+  const objInfos = objIds.map((objId) => {
+    return { objId, slideId };
+  });
   return {
     ...p,
     selection: {
       ...p.selection,
-      objsInfo: [...p.selection.objsInfo, { objId, slideId }],
+      objsInfo: clearPrevious
+        ? [...objInfos]
+        : [...p.selection.objsInfo, ...objInfos],
     },
   };
 }

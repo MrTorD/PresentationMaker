@@ -25,9 +25,7 @@ type useDragAndDropArgs = {
   startW?: number;
   startH?: number;
   isResetingSize?: boolean;
-  onFinish: (
-    newSize: Size,
-  ) => void;
+  onFinish: (newSize: Size) => void;
 };
 
 type useDragAndDropReturn = {

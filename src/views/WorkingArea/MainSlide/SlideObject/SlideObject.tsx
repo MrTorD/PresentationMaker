@@ -1,13 +1,16 @@
 import styles from "./SlideObject.module.css";
 import type { ImageField, TextField } from "../../../../stock/types.ts";
-import { useRef } from "react";
-import { useDragAndDrop, type Size } from "../../../../stock/useDragAndDrop.ts";
+import { forwardRef, useImperativeHandle } from "react";
+import {
+  useDragAndDrop,
+  type onDragFunction,
+  type Size,
+} from "../../../../stock/useDragAndDrop.ts";
 import Borders from "./Borders/Borders.tsx";
 import { dispatch } from "../../../../stock/Presentation.ts";
 import {
   addObjectToSelection,
   changeObjPositon,
-  removeObjectFromSelection,
 } from "../../../../stock/functions.ts";
 
 type SlideObjectProps = {
@@ -18,14 +21,24 @@ type SlideObjectProps = {
     height: number;
   };
   isFocused: boolean;
+  startGroupDragging: (
+    e: React.MouseEvent<Element, MouseEvent>,
+    onDrag: onDragFunction,
+  ) => void;
 };
 
-function SlideObject(props: SlideObjectProps) {
+export type startDragFunc = (e: React.MouseEvent<Element, MouseEvent>, onDrag: onDragFunction) => void;
+
+const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
   const o = props.o;
   const slide = props.slide;
   const isFocused = props.isFocused;
+  const startGroupDragging = props.startGroupDragging;
 
-  const ref = useRef<HTMLElement | null>(null);
+  useImperativeHandle(ref, () => ({
+    startDrag: onMouseDown,
+  }));
+
   const { size, onMouseDown } = useDragAndDrop({
     startX: o.x,
     startY: o.y,
@@ -51,8 +64,8 @@ function SlideObject(props: SlideObjectProps) {
     return {
       x: startSize.x + delta.x,
       y: startSize.y + delta.y,
-      w: o.w,
-      h: o.h,
+      w: startSize.w,
+      h: startSize.h,
     };
   };
 
@@ -69,6 +82,7 @@ function SlideObject(props: SlideObjectProps) {
         <Borders
           focusedObj={o}
           onMouseDown={onMouseDown}
+          startGroupDragging={startGroupDragging}
           onDrag={onDrag}
           borderSize={size}
           slide={slide}
@@ -76,14 +90,12 @@ function SlideObject(props: SlideObjectProps) {
       )}
 
       <div
-        ref={(elm) => {
-          ref.current = elm;
-        }}
         tabIndex={0}
         draggable={false}
         className={styles["slide-object"]}
-        onFocus={() => dispatch(addObjectToSelection, o.id, slide.id)}
-        onBlur={() => dispatch(removeObjectFromSelection, o.id, slide.id)}
+        onMouseDown={() => {
+          if (!isFocused) dispatch(addObjectToSelection, slide.id, true, o.id);
+        }}
         style={{
           ...defaultStyle,
           left: size.w < 0 ? size.x + size.w : size.x,
@@ -113,8 +125,9 @@ function SlideObject(props: SlideObjectProps) {
             draggable={false}
             className={styles["slide-object-content"]}
             onMouseDown={(e: React.MouseEvent) => {
-              onMouseDown(e, onDrag);
-              ref.current?.focus();
+              if (!isFocused)
+                dispatch(addObjectToSelection, slide.id, true, o.id);
+              startGroupDragging(e, onDrag);
             }}
             style={{
               ...defaultStyle,
@@ -134,5 +147,7 @@ function SlideObject(props: SlideObjectProps) {
       </div>
     </>
   );
-}
+});
+
+SlideObject.displayName = "SlideObject";
 export default SlideObject;

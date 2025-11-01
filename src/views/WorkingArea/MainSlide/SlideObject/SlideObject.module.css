@@ -15,6 +15,10 @@
   user-select: none;
 }
 
+.slide-object-content:focus {
+  outline: none;
+}
+
 .slide-object-content:hover {
   cursor: pointer;
   outline: solid 1px #646cff;
