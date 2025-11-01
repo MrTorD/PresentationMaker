@@ -18,35 +18,43 @@ type MainSlideProps = {
 };
 
 function MainSlide(props: MainSlideProps) {
-  //TODO: Возможно сделать ограничение для объекта, чтобы он оставался в пределах слайда?
-  //Полосы прокрутки?
   const p = props.presentation;
   const slide = props.slide;
   const width = props.width;
   const height = props.height;
 
   const selectionRef = useRef<HTMLDivElement | null>(null);
-  const onDragRefs = useRef(
-    new Map<string, startDragFunc>(),
-  );
+  const startDragRefs = useRef(new Map<string, startDragFunc>());
 
   const startGroupDragging = (e: React.MouseEvent, onDrag: onDragFunction) => {
-    onDragRefs.current.forEach((startDrag, id) => {
-      if (p.selection.objsInfo.some(obj => obj.objId === id && obj.slideId === slide.id)) {
+    startDragRefs.current.forEach((startDrag, id) => {
+      if (
+        p.selection.objsInfo.some(
+          (obj) => obj.objId === id && obj.slideId === slide.id,
+        )
+      ) {
         startDrag(e, onDrag);
       }
     });
   };
 
+  const reverseDirection: (size: Size) => Size = (size) => {
+    let newSize = { ...size };
+    if (newSize.w < 0) {
+      newSize.x = newSize.x + newSize.w;
+      newSize.w = -newSize.w;
+    }
+    if (newSize.h < 0) {
+      newSize.y = newSize.y + newSize.h;
+      newSize.h = -newSize.h;
+    }
+    return newSize;
+  };
+
   const checkIntersection: (a: Size, b: Size) => boolean = (a, b) => {
-    if (a.w < 0) {
-      a.w = -a.w;
-      a.x = a.x - a.w;
-    }
-    if (a.h < 0) {
-      a.h = -a.h;
-      a.y = a.y - a.h;
-    }
+    a = reverseDirection(a);
+    b = reverseDirection(b);
+
     return !(
       a.x + a.w < b.x ||
       a.x > b.x + b.w ||
@@ -84,17 +92,17 @@ function MainSlide(props: MainSlideProps) {
   const slideObjects = slide?.slideObjects.map((o) => (
     <SlideObject
       key={o.id}
-      ref={(el: {startDrag: startDragFunc}) => {
-        if (el) onDragRefs.current.set(o.id, el.startDrag);
-        else onDragRefs.current.delete(o.id);
+      ref={(el: { startDrag: startDragFunc }) => {
+        if (el) startDragRefs.current.set(o.id, el.startDrag);
+        else startDragRefs.current.delete(o.id);
       }}
       o={o}
       slide={{ id: slide.id, width, height }}
       startGroupDragging={startGroupDragging}
       isFocused={
-        p.selection.objsInfo.find(
+        !!p.selection.objsInfo.find(
           (info) => info.objId === o.id && info.slideId === slide.id,
-        ) !== undefined
+        )
       }
     ></SlideObject>
   ));

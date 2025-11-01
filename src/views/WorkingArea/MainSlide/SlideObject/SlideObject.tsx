@@ -27,7 +27,10 @@ type SlideObjectProps = {
   ) => void;
 };
 
-export type startDragFunc = (e: React.MouseEvent<Element, MouseEvent>, onDrag: onDragFunction) => void;
+export type startDragFunc = (
+  e: React.MouseEvent<Element, MouseEvent>,
+  onDrag: onDragFunction,
+) => void;
 
 const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
   const o = props.o;
@@ -125,9 +128,10 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
             draggable={false}
             className={styles["slide-object-content"]}
             onMouseDown={(e: React.MouseEvent) => {
-              if (!isFocused)
+              if (!isFocused) {
                 dispatch(addObjectToSelection, slide.id, true, o.id);
-              startGroupDragging(e, onDrag);
+                onMouseDown(e, onDrag);
+              } else startGroupDragging(e, onDrag);
             }}
             style={{
               ...defaultStyle,
