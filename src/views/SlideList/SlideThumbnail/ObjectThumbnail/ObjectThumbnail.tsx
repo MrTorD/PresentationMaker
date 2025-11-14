@@ -4,13 +4,11 @@ import styles from "./ObjectThumbnail.module.css";
 type ObjectThumbnailProps = {
   object: ImageField | TextField;
   scale: number;
-  isSelected: boolean;
 };
 
 function ObjectThumbnail(props: ObjectThumbnailProps) {
   const o = props.object;
   const scale = props.scale;
-  const isSelected = props.isSelected;
 
   const size = { x: o.x, y: o.y, w: o.w, h: o.h };
   const defaultStyle = {
@@ -25,11 +23,7 @@ function ObjectThumbnail(props: ObjectThumbnailProps) {
       <div
         tabIndex={0}
         draggable={false}
-        className={
-          isSelected
-            ? styles["selected-object-thumbnail"]
-            : styles["object-thumbnail"]
-        }
+        className={styles["object-thumbnail"]}
         style={{
           ...defaultStyle,
           left: (size.w < 0 ? size.x + size.w : size.x) * scale,

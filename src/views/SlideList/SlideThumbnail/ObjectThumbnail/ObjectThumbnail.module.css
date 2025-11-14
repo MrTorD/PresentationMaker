@@ -6,9 +6,9 @@
   pointer-events: none;
 }
 
-.selected-object-thumbnail {
+/* .selected-object-thumbnail {
   z-index: 1;
-}
+} */
 
 .thumbnail-content {
   display: flex;

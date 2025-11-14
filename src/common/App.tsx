@@ -3,31 +3,39 @@ import SlideList from "../views/SlideList/SlideList";
 import ToolBar from "../views/ToolBar/ToolBar";
 import WorkingArea from "../views/WorkingArea/WorkingArea";
 import styles from "./App.module.css";
-import type { Presentation } from "../stock/types";
 import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { type AppDispatch, type RootState } from "./store/index";
+import { useDispatch } from "react-redux";
+import { changeMainSlide } from "./store/presentationSlice";
 
-type PresentationProps = {
-  presentation: Presentation;
-};
+function App() {
+  const name = useSelector((state: RootState) => state.presentation.name);
+  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const mainSlide = useSelector(
+    (state: RootState) => state.presentation.mainSlide,
+  );
 
-function App(props: PresentationProps) {
-  const p = props.presentation;
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    document.title = p.name + " - Presentation";
-  }, [p.name]);
+    document.title = name + " - Presentation";
+  }, [name]);
 
-  if (!p.slides[p.mainSlide.index])
-    p.mainSlide.index = p.slides[p.mainSlide.index - 1]
-      ? (p.mainSlide.index = p.mainSlide.index - 1)
-      : (p.mainSlide.index = 0);
+  let newMainSlideIndex = mainSlide.index;
 
+  while (!slides[newMainSlideIndex] && newMainSlideIndex > 0) {
+    newMainSlideIndex--;
+  }
+
+  if (newMainSlideIndex !== mainSlide.index)
+    dispatch(changeMainSlide({ index: newMainSlideIndex }));
   return (
     <>
-      <ToolBar presentation={p} />
+      <ToolBar />
       <div className={styles["working-area"]}>
-        <SlideList presentation={p} />
-        <WorkingArea presentation={p} width={1300} height={800} />
+        <SlideList />
+        <WorkingArea />
       </div>
     </>
   );

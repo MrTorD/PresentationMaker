@@ -1,26 +1,29 @@
 import styles from "./ToolBar.module.css";
-import type { Presentation } from "../../stock/types.ts";
-import { dispatch } from "../../stock/Presentation";
+import { useDispatch } from "react-redux";
+import { type AppDispatch, type RootState } from "../../common/store/index.ts";
 import {
   addSlide,
   changeBackground,
   changeName,
   removeSlide,
-} from "../../stock/functions.ts";
+} from "../../common/store/presentationSlice.ts";
+import { useSelector } from "react-redux";
 
-type ToolBarProps = {
-  presentation: Presentation;
-};
+function ToolBar() {
+  const dispatch = useDispatch<AppDispatch>();
 
-function ToolBar(props: ToolBarProps) {
-  const p = props.presentation;
+  const name = useSelector((state: RootState) => state.presentation.name);
+  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const mainSlideIndex = useSelector(
+    (state: RootState) => state.presentation.mainSlide.index,
+  );
 
   return (
     <div className={styles.toolbar}>
       <button
         className={styles.button}
         onClick={() => {
-          dispatch(addSlide);
+          dispatch(addSlide({}));
         }}
       >
         Добавить слайд
@@ -28,46 +31,51 @@ function ToolBar(props: ToolBarProps) {
 
       <button
         className={styles.button}
-        disabled={!p.slides[p.mainSlide.index]?.id}
-        onClick={() => dispatch(removeSlide, p.slides[p.mainSlide.index].id)}
+        disabled={!slides[mainSlideIndex]?.id}
+        onClick={() => dispatch(removeSlide({ id: slides[mainSlideIndex].id }))}
       >
         Удалить слайд
       </button>
 
       <button
         className={styles.button}
-        disabled={!p.slides[p.mainSlide.index]?.id}
+        disabled={!slides[mainSlideIndex]?.id}
         onClick={() => {
           const isPicture = confirm(
             "Вы хотите изменить фон на картинку или цвет?\nОК - картинка, Отмена - цвет",
           );
-          dispatch(
-            changeBackground,
-            p.slides[p.mainSlide.index].id,
+          const src =
             prompt(
               isPicture ? "Введите URL картинки " : "Введите HEX код цвета",
-            ),
-            isPicture ? "picture" : "color",
+            ) || "";
+          dispatch(
+            changeBackground({
+              slideId: slides[mainSlideIndex].id,
+              src,
+              type: isPicture ? "picture" : "color",
+            }),
           );
         }}
       >
         Изменить фон
       </button>
-      <p className={styles["name"]}>{p.name}</p>
+      <p className={styles["name"]}>{name}</p>
       <label className={styles.label}>
         Изменить название презентации
         <input
           className={styles.input}
           id="input"
-          defaultValue={p.name}
+          defaultValue={name}
           type="text"
           name="PresentationName"
         ></input>
         <button
           onClick={() =>
             dispatch(
-              changeName,
-              (document.getElementById("input") as HTMLInputElement).value,
+              changeName({
+                name: (document.getElementById("input") as HTMLInputElement)
+                  .value,
+              }),
             )
           }
         >

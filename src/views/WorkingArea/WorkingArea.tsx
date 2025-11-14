@@ -1,43 +1,43 @@
-import { addSlide } from "../../stock/functions.ts";
-import { dispatch } from "../../stock/Presentation.js";
-import type { Presentation } from "../../stock/types.js";
+import { addSlide } from "../../common/store/presentationSlice.ts";
 import styles from "./WorkingArea.module.css";
 import MainSlide from "./MainSlide/MainSlide.tsx";
+import { useSelector } from "react-redux";
+import { type AppDispatch, type RootState } from "../../common/store/index.ts";
+import { useDispatch } from "react-redux";
 
-type WorkingAreaProps = {
-  presentation: Presentation;
-  width: number;
-  height: number;
-};
+function WorkingArea() {
+  const dispatch = useDispatch<AppDispatch>();
 
-function WorkingArea(props: WorkingAreaProps) {
-  const p = props.presentation;
-  const width = props.width;
-  const height = props.height;
+  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const mainSlide = useSelector(
+    (state: RootState) => state.presentation.mainSlide,
+  );
 
-  const slide = p.slides[p.mainSlide.index];
+  const slide = slides[mainSlide.index];
 
   return (
-    <div className={styles["working-area"]} style={{ width, height }}>
+    <div
+      className={styles["working-area"]}
+      style={{ width: mainSlide.width, height: mainSlide.height }}
+    >
       <div
         className={styles["main-slide"]}
-        style={{ width: p.mainSlide.width, height: p.mainSlide.height }}
+        style={{ width: mainSlide.width, height: mainSlide.height }}
       >
         {!slide ? (
           <div
             className={styles["create-slide"]}
-            style={{ width: p.mainSlide.width, height: p.mainSlide.height }}
-            onClick={() => dispatch(addSlide)}
+            style={{ width: mainSlide.width, height: mainSlide.height }}
+            onClick={() =>
+              dispatch(
+                addSlide({ background: { type: "color", src: "#808080" } }),
+              )
+            }
           >
             Создать слайд
           </div>
         ) : (
-          <MainSlide
-            presentation={p}
-            slide={slide}
-            width={p.mainSlide.width}
-            height={p.mainSlide.height}
-          ></MainSlide>
+          <MainSlide></MainSlide>
         )}
       </div>
     </div>

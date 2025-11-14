@@ -4,15 +4,16 @@ import {
   type onDragFunction,
   type Size,
 } from "../../../../../stock/useDragAndDrop.js";
-import { dispatch } from "../../../../../stock/Presentation.js";
-import {
-  addObjectToSelection,
-  removeObjectFromSelection,
-} from "../../../../../stock/functions.js";
 import {
   defineBordersParams,
   definePointParams,
 } from "./borders&dragParams.js";
+import { useDispatch } from "react-redux";
+import { type AppDispatch } from "../../../../../common/store/index.js";
+import {
+  addObjectToSelection,
+  removeObjectFromSelection,
+} from "../../../../../common/store/presentationSlice.js";
 
 type BordersProps = {
   slide: {
@@ -21,25 +22,22 @@ type BordersProps = {
     height: number;
   };
   focusedObj: ImageField | TextField;
-  borderSize: Size;
+  size: Size;
   onMouseDown: (
     e: React.MouseEvent<Element, MouseEvent>,
     onDrag: onDragFunction,
   ) => void;
   onDrag: onDragFunction;
-  startGroupDragging: (
+  onGroupDrag: (
     e: React.MouseEvent<Element, MouseEvent>,
     onDrag: onDragFunction,
   ) => void;
 };
 
 function Borders(props: BordersProps) {
-  const slide = props.slide;
-  const focusedObj = props.focusedObj;
-  const size = props.borderSize;
-  const onMouseDown = props.onMouseDown;
-  const onDrag = props.onDrag;
-  const startGroupDragging = props.startGroupDragging;
+  const { slide, focusedObj, size, onMouseDown, onDrag, onGroupDrag } = props;
+
+  const dispatch = useDispatch<AppDispatch>();
 
   if (focusedObj == null) return;
 
@@ -60,10 +58,21 @@ function Borders(props: BordersProps) {
         <div
           key={p}
           onFocus={() =>
-            dispatch(addObjectToSelection, focusedObj.id, slide.id)
+            dispatch(
+              addObjectToSelection({
+                slideId: slide.id,
+                objIds: [focusedObj.id],
+                clearPrevious: false,
+              }),
+            )
           }
           onBlur={() =>
-            dispatch(removeObjectFromSelection, focusedObj.id, slide.id)
+            dispatch(
+              removeObjectFromSelection({
+                slideId: slide.id,
+                objId: focusedObj.id,
+              }),
+            )
           }
           className={styles["resize-point"]}
           onMouseDown={(e: React.MouseEvent) => {
@@ -85,12 +94,25 @@ function Borders(props: BordersProps) {
         key={b}
         tabIndex={0}
         className={styles["border"]}
-        onFocus={() => dispatch(addObjectToSelection, focusedObj.id, slide.id)}
+        onFocus={() =>
+          dispatch(
+            addObjectToSelection({
+              slideId: slide.id,
+              objIds: [focusedObj.id],
+              clearPrevious: false,
+            }),
+          )
+        }
         onBlur={() =>
-          dispatch(removeObjectFromSelection, focusedObj.id, slide.id)
+          dispatch(
+            removeObjectFromSelection({
+              slideId: slide.id,
+              objId: focusedObj.id,
+            }),
+          )
         }
         onMouseDown={(e: React.MouseEvent) => {
-          startGroupDragging(e, onDrag);
+          onGroupDrag(e, onDrag);
         }}
         style={{
           left: bProps.w < 0 ? bProps.x + bProps.w : bProps.x,

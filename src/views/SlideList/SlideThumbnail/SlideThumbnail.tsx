@@ -1,45 +1,69 @@
 import ObjectThumbnail from "./ObjectThumbnail/ObjectThumbnail";
 import type { Slide } from "../../../stock/types";
 import styles from "./SlideThumbnail.module.css";
-import { dispatch } from "../../../stock/Presentation";
-import { changeMainSlide, changeSlidePosition } from "../../../stock/functions";
 import {
   useDragAndDrop,
   type onDragFunction,
   type Size,
 } from "../../../stock/useDragAndDrop";
+import { forwardRef, useImperativeHandle } from "react";
+import {
+  addSlideToSelection,
+  changeMainSlide,
+  changeSlidesPosition,
+} from "../../../common/store/presentationSlice";
+import { useDispatch } from "react-redux";
+import { type AppDispatch } from "../../../common/store";
 
 type SlideThumbnailProps = {
+  selectedSlides: string[];
   slide: Slide;
   index: number;
   width: number;
   height: number;
   margin: number;
   isSelected: boolean;
+  isMain: boolean;
   scale: number;
+  onGroupDrag: (
+    e: React.MouseEvent<Element, MouseEvent>,
+    onDrag: onDragFunction,
+  ) => void;
 };
 
-function SlideThumbnail(props: SlideThumbnailProps) {
-  const slide = props.slide;
-  const index = props.index;
-  const width = props.width;
-  const height = props.height;
-  const margin = props.margin;
-  const isSelected = props.isSelected;
-  const scale = props.scale;
+const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
+  const {
+    selectedSlides,
+    slide,
+    index,
+    width,
+    height,
+    margin,
+    isSelected,
+    isMain,
+    scale,
+    onGroupDrag,
+  } = props;
+
+  const dispatch = useDispatch<AppDispatch>();
 
   const { size, onMouseDown } = useDragAndDrop({
     startY: margin * index,
     isResetingSize: true,
     onFinish: (newSize: Size) => {
       dispatch(
-        changeSlidePosition,
-        slide.id,
-        index + Math.round(newSize.y / (height + margin)),
-        true,
+        changeSlidesPosition({
+          slideIds: [slide.id],
+          newIndex: index + Math.round(newSize.y / (height + margin)),
+          isNewMainSlide: true,
+        }),
       );
     },
   });
+
+  useImperativeHandle(ref, () => ({
+    startDrag: onMouseDown,
+  }));
 
   const onDrag: onDragFunction = (
     delta: { x: number; y: number },
@@ -51,12 +75,7 @@ function SlideThumbnail(props: SlideThumbnailProps) {
   };
 
   const slideObjects = slide?.slideObjects.map((o) => (
-    <ObjectThumbnail
-      key={o.id}
-      object={o}
-      scale={scale}
-      isSelected={isSelected}
-    ></ObjectThumbnail>
+    <ObjectThumbnail key={o.id} object={o} scale={scale}></ObjectThumbnail>
   ));
 
   const defaultStyle = { width, height };
@@ -69,23 +88,30 @@ function SlideThumbnail(props: SlideThumbnailProps) {
 
   const colorStyle = { ...defaultStyle, backgroundColor: slide.background.src };
 
+  // const handleClick = (e: React.MouseEvent) => {
+  //   if (e.ctrlKey) {
+  //     if (!isSelected && !isMain)
+  //       dispatch(addSlideToSelection({ slideId: slide.id }));
+  //   }
+  // };
+
   return (
     <div
       className={styles["slide-thumbnail-container"]}
       style={{ top: size.y }}
-      onMouseDown={() => dispatch(changeMainSlide, index)}
+      onMouseDown={() => dispatch(changeMainSlide({index}))}
     >
       <li
         value={index + 1}
         className={
-          isSelected
+          isSelected || isMain
             ? styles["selected-slide-thumbnail-marker"]
             : styles["slide-thumbnail-marker"]
         }
       ></li>
       <div
         className={
-          isSelected
+          isSelected || isMain
             ? styles["selected-slide-thumbnail"]
             : styles["slide-thumbnail"]
         }
@@ -99,6 +125,7 @@ function SlideThumbnail(props: SlideThumbnailProps) {
       </div>
     </div>
   );
-}
+});
+SlideThumbnail.displayName = "SlideThumbnail;";
 
 export default SlideThumbnail;
