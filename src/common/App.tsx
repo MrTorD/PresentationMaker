@@ -22,14 +22,17 @@ function App() {
     document.title = name + " - Presentation";
   }, [name]);
 
-  let newMainSlideIndex = mainSlide.index;
+  useEffect(() => {
+    let newMainSlideIndex = mainSlide.index;
 
-  while (!slides[newMainSlideIndex] && newMainSlideIndex > 0) {
-    newMainSlideIndex--;
-  }
+    while (!slides[newMainSlideIndex] && newMainSlideIndex > 0) {
+      newMainSlideIndex--;
+    }
 
-  if (newMainSlideIndex !== mainSlide.index)
-    dispatch(changeMainSlide({ index: newMainSlideIndex }));
+    if (newMainSlideIndex !== mainSlide.index)
+      dispatch(changeMainSlide({ index: newMainSlideIndex }));
+  }, [dispatch, slides, mainSlide.index]);
+
   return (
     <>
       <ToolBar />

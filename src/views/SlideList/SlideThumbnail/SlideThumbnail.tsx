@@ -11,12 +11,12 @@ import {
   addSlideToSelection,
   changeMainSlide,
   changeSlidesPosition,
+  removeSlideFromSelection,
 } from "../../../common/store/presentationSlice";
 import { useDispatch } from "react-redux";
 import { type AppDispatch } from "../../../common/store";
 
 type SlideThumbnailProps = {
-  selectedSlides: string[];
   slide: Slide;
   index: number;
   width: number;
@@ -33,7 +33,6 @@ type SlideThumbnailProps = {
 
 const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
   const {
-    selectedSlides,
     slide,
     index,
     width,
@@ -53,9 +52,9 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
     onFinish: (newSize: Size) => {
       dispatch(
         changeSlidesPosition({
-          slideIds: [slide.id],
+          slideId: slide.id,
           newIndex: index + Math.round(newSize.y / (height + margin)),
-          isNewMainSlide: true,
+          isNewMainSlide: isMain,
         }),
       );
     },
@@ -88,18 +87,25 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
 
   const colorStyle = { ...defaultStyle, backgroundColor: slide.background.src };
 
-  // const handleClick = (e: React.MouseEvent) => {
-  //   if (e.ctrlKey) {
-  //     if (!isSelected && !isMain)
-  //       dispatch(addSlideToSelection({ slideId: slide.id }));
-  //   }
-  // };
+  const handleDrag = (e: React.MouseEvent) => {
+    if (e.ctrlKey) {
+      if (!isSelected && !isMain) {
+        dispatch(addSlideToSelection({ slideId: slide.id }));
+      } else if (!isMain) {
+        dispatch(removeSlideFromSelection({ slideId: slide.id }));
+      }
+    } else {
+      dispatch(changeMainSlide({ index }));
+      dispatch(removeSlideFromSelection({ clearAll: true }));
+      if (!isSelected) onMouseDown(e, onDrag);
+    }
+  };
 
   return (
     <div
       className={styles["slide-thumbnail-container"]}
       style={{ top: size.y }}
-      onMouseDown={() => dispatch(changeMainSlide({index}))}
+      onMouseDown={(e: React.MouseEvent) => handleDrag(e)}
     >
       <li
         value={index + 1}
@@ -117,15 +123,16 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
         }
         draggable={false}
         style={slide.background.type === "picture" ? pictureStyle : colorStyle}
-        onMouseDown={(e: React.MouseEvent) => {
-          onMouseDown(e, onDrag);
-        }}
+        // onMouseDown={(e: React.MouseEvent) => {
+        //   onMouseDown(e, onDrag);
+        // }}
       >
         {slideObjects}
       </div>
     </div>
   );
 });
+
 SlideThumbnail.displayName = "SlideThumbnail;";
 
 export default SlideThumbnail;

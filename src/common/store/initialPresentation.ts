@@ -113,8 +113,8 @@ const initialState: Presentation = {
           type: "text",
           text: "Hello!",
           font: "Times New Roman",
-          size: 45
-        }
+          size: 45,
+        },
       ],
     },
   ],

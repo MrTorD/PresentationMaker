@@ -2,7 +2,7 @@ import { useRef } from "react";
 import styles from "./SlideList.module.css";
 import SlideThumbnail from "./SlideThumbnail/SlideThumbnail.tsx";
 import type { startDragFunc } from "../WorkingArea/MainSlide/SlideObject/SlideObject.tsx";
-import type { onDragFunction } from "../../stock/useDragAndDrop.ts";
+import { type onDragFunction } from "../../stock/useDragAndDrop.ts";
 import { useSelector } from "react-redux";
 import type { RootState } from "./../../common/store/index.ts";
 
@@ -22,7 +22,10 @@ function SlideList() {
   const startDragRefs = useRef(new Map<string, startDragFunc>());
   const onGroupDrag = (e: React.MouseEvent, onDrag: onDragFunction) => {
     startDragRefs.current.forEach((startDrag, id) => {
-      if (selection.slidesId.some((slideId) => slideId === id)) {
+      if (
+        selection.slidesId.some((slideId) => slideId === id) ||
+        slides[mainSlide.index].id === id
+      ) {
         startDrag(e, onDrag);
       }
     });
@@ -35,7 +38,6 @@ function SlideList() {
           if (el) startDragRefs.current.set(slide.id, el.startDrag);
           else startDragRefs.current.delete(slide.id);
         }}
-        selectedSlides={selection.slidesId}
         onGroupDrag={onGroupDrag}
         key={slide.id}
         slide={slide}

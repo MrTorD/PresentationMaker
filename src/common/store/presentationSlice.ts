@@ -134,22 +134,41 @@ const presentationSlice = createSlice({
     changeSlidesPosition(
       state,
       action: PayloadAction<{
-        slideIds: string[];
+        slideId: string;
         newIndex: number;
         isNewMainSlide: boolean;
       }>,
     ) {
-      const idSet = new Set(action.payload.slideIds);
-      const slides = state.slides.filter((slide) => idSet.has(slide.id));
-      if (slides[Math.max(action.payload.newIndex, 0)] === undefined)
-        slides.push(...slides);
-      else slides.splice(action.payload.newIndex, 0, ...slides);
-      if (action.payload.isNewMainSlide)
-        state.mainSlide.index = action.payload.newIndex;
+      const selectedSlide = state.slides.find(
+        (slide) => slide.id == action.payload.slideId,
+      );
+      const insertionIndex = Math.max(
+        0,
+        Math.min(action.payload.newIndex, state.slides.length - 1),
+      );
+      if (selectedSlide) {
+        state.slides = state.slides.filter(
+          (slide) => slide.id !== selectedSlide.id,
+        );
+        state.slides.splice(insertionIndex, 0, selectedSlide);
+        if (action.payload.isNewMainSlide)
+          state.mainSlide.index = insertionIndex;
+      }
     },
 
     addSlideToSelection(state, action: PayloadAction<{ slideId: string }>) {
       state.selection.slidesId.push(action.payload.slideId);
+    },
+
+    removeSlideFromSelection(
+      state,
+      action: PayloadAction<{ clearAll?: boolean; slideId?: string }>,
+    ) {
+      if (action.payload.clearAll) state.selection.slidesId = [];
+      else
+        state.selection.slidesId = state.selection.slidesId.filter(
+          (id) => id !== action.payload.slideId,
+        );
     },
 
     removeObjectFromSelection(
@@ -172,6 +191,7 @@ export const {
   removeSlide,
   changeBackground,
   addSlideToSelection,
+  removeSlideFromSelection,
   changeSlidesPosition,
   addObject,
   deleteObj,
@@ -182,5 +202,3 @@ export const {
 } = presentationSlice.actions;
 
 export default presentationSlice.reducer;
-
-//-----------------------------------------------------------------------------------------------
