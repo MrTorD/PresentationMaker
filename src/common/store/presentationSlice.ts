@@ -1,28 +1,58 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import initialState from "./initialPresentation";
+import { createSlice, current, type PayloadAction } from "@reduxjs/toolkit";
+import initialPresentation from "./initialPresentation";
 import type {
   Slide,
   Picture,
   Color,
   TextField,
   ImageField,
+  Presentation,
 } from "../../stock/types";
+import type { AppDispatch } from ".";
+
+type ActionInfo = {
+  state: Presentation;
+  modifiedSlideIds: string[];
+  modifiedObjectsInfo: {
+    slideId: string;
+    objId: string;
+  }[];
+};
+
+function registerAction(
+  state: { past: ActionInfo[]; present: Presentation; future: ActionInfo[] },
+  modifiedSlideIds: string[],
+  modifiedObjectsInfo: { slideId: string; objId: string }[],
+) {
+  state.past.push({
+    state: current(state.present),
+    modifiedSlideIds,
+    modifiedObjectsInfo,
+  });
+  state.future = [];
+}
 
 const uuid = crypto.randomUUID.bind(crypto);
 
 const presentationSlice = createSlice({
   name: "Presentation",
-  initialState,
+  initialState: {
+    past: [] as ActionInfo[],
+    present: initialPresentation,
+    future: [] as ActionInfo[],
+  },
   reducers: {
     changeName(state, action: PayloadAction<{ name: string }>) {
-      state.name = action.payload.name;
+      registerAction(state, [], []);
+      state.present.name = action.payload.name;
     },
 
     changeMainSlide(state, action: PayloadAction<{ index: number }>) {
-      state.mainSlide.index = action.payload.index;
+      state.present.mainSlide.index = action.payload.index;
     },
 
     addSlide(state, action: PayloadAction<{ background?: Color | Picture }>) {
+      registerAction(state, [], []);
       const slide: Slide = {
         id: uuid(),
         background: action.payload.background || {
@@ -31,10 +61,19 @@ const presentationSlice = createSlice({
         },
         slideObjects: [],
       };
-      state.slides.push(slide);
+      state.present.slides.push(slide);
     },
+
     removeSlide(state, action: PayloadAction<{ id: string }>) {
-      state.slides = state.slides.filter((s) => s.id !== action.payload.id);
+      if (
+        state.present.slides.length === state.present.mainSlide.index + 1 &&
+        state.present.mainSlide.index !== 0
+      )
+        state.present.mainSlide.index--;
+      registerAction(state, [action.payload.id], []);
+      state.present.slides = state.present.slides.filter(
+        (s) => s.id !== action.payload.id,
+      );
     },
 
     changeBackground(
@@ -45,14 +84,14 @@ const presentationSlice = createSlice({
         type: "color" | "picture";
       }>,
     ) {
-      const slide = state.slides.find(
+      const slide = state.present.slides.find(
         (slide) => slide.id === action.payload.slideId,
       );
-      if (slide)
-        slide.background = {
-          src: action.payload.src,
-          type: action.payload.type,
-        };
+      if (slide) registerAction(state, [slide.id], []);
+      slide!.background = {
+        src: action.payload.src,
+        type: action.payload.type,
+      };
     },
 
     addObject(
@@ -62,36 +101,66 @@ const presentationSlice = createSlice({
         object: TextField | ImageField;
       }>,
     ) {
-      const slide = state.slides.find((s) => s.id === action.payload.slideId);
-      slide?.slideObjects.push(action.payload.object);
+      const slide = state.present.slides.find(
+        (s) => s.id === action.payload.slideId,
+      );
+      if (slide) {
+        registerAction(
+          state,
+          [slide.id],
+          [{ objId: action.payload.object.id, slideId: slide.id }],
+        );
+        slide?.slideObjects.push(action.payload.object);
+      }
     },
 
     deleteObj(
       state,
       action: PayloadAction<{ slideId: string; objId: string }>,
     ) {
-      const slide = state.slides.find((s) => s.id === action.payload.slideId);
+      const slide = state.present.slides.find(
+        (s) => s.id === action.payload.slideId,
+      );
       if (slide)
-        slide.slideObjects = slide.slideObjects.filter(
-          (o) => o.id !== action.payload.objId,
+        registerAction(
+          state,
+          [slide.id],
+          [{ objId: action.payload.objId, slideId: slide.id }],
         );
+      slide!.slideObjects = slide!.slideObjects.filter(
+        (o) => o.id !== action.payload.objId,
+      );
     },
 
-    changeObjPositon(
+    changeObjsPositons(
       state,
       action: PayloadAction<{
         slideId: string;
-        objId: string;
-        newPosition: { x: number; y: number; w: number; h: number };
+        newObjs: (TextField | ImageField)[];
       }>,
     ) {
-      const slide = state.slides.find((s) => s.id === action.payload.slideId);
-      const o = slide?.slideObjects.find((o) => o.id === action.payload.objId);
-      if (slide && o)
-        slide.slideObjects[slide.slideObjects.indexOf(o)] = {
-          ...o,
-          ...action.payload.newPosition,
-        };
+      const slide = state.present.slides.find(
+        (s) => s.id === action.payload.slideId,
+      );
+
+      if (!slide) return;
+      const slideIndex = state.present.slides.indexOf(slide);
+
+      const modifiedObjects = action.payload.newObjs.map((o) => ({
+        objId: o.id,
+        slideId: slide.id,
+      }));
+
+      registerAction(state, [slide.id], modifiedObjects);
+
+      action.payload.newObjs.forEach((object) => {
+        const obj = state.present.slides[slideIndex].slideObjects.find(
+          (o) => o.id === object.id,
+        );
+        if (!obj) return;
+
+        Object.assign(obj, object);
+      });
     },
 
     editText(
@@ -102,17 +171,23 @@ const presentationSlice = createSlice({
         newText: string;
       }>,
     ) {
-      const slideObjects = state.slides.find(
+      const slideObjects = state.present.slides.find(
         (s) => s.id === action.payload.slideId,
       )?.slideObjects;
       const o = slideObjects?.find(
         (o) => o.type === "text" && o.id === action.payload.objId,
       );
-      if (slideObjects && o)
+      if (slideObjects && o) {
+        registerAction(
+          state,
+          [action.payload.slideId],
+          [{ objId: o.id, slideId: action.payload.slideId }],
+        );
         slideObjects[slideObjects.indexOf(o)] = {
           ...(o as TextField),
           text: action.payload.newText,
         };
+      }
     },
 
     addObjectToSelection(
@@ -126,63 +201,145 @@ const presentationSlice = createSlice({
       const objInfos = action.payload.objIds.map((objId) => {
         return { objId, slideId: action.payload.slideId };
       });
-      state.selection.objsInfo = action.payload.clearPrevious
+      state.present.selection.objsInfo = action.payload.clearPrevious
         ? objInfos
-        : [...state.selection.objsInfo, ...objInfos];
+        : [...state.present.selection.objsInfo, ...objInfos];
     },
 
-    changeSlidesPosition(
+    changeSlidesPositions(
       state,
       action: PayloadAction<{
-        slideId: string;
-        newIndex: number;
-        isNewMainSlide: boolean;
+        slidesInfos: {
+          id: string,
+          index: number;
+        }[]
+        newMainIndex: number;
       }>,
     ) {
-      const selectedSlide = state.slides.find(
-        (slide) => slide.id == action.payload.slideId,
-      );
-      const insertionIndex = Math.max(
-        0,
-        Math.min(action.payload.newIndex, state.slides.length - 1),
-      );
-      if (selectedSlide) {
-        state.slides = state.slides.filter(
-          (slide) => slide.id !== selectedSlide.id,
-        );
-        state.slides.splice(insertionIndex, 0, selectedSlide);
-        if (action.payload.isNewMainSlide)
-          state.mainSlide.index = insertionIndex;
-      }
+      const slideIds = action.payload.slidesInfos.map(slideInfo => slideInfo.id);
+      registerAction(state, slideIds, []);
+      const modifiedSlides = action.payload.slidesInfos.sort((a, b) => a.index - b.index);
+
+      if (modifiedSlides.some(slide => slide.index < 0))
+        modifiedSlides.reverse();
+
+      modifiedSlides.forEach(s => {
+        const slide = state.present.slides.find(slide => slide.id === s.id);
+        if (slide) {
+          state.present.slides = state.present.slides.filter(s => s.id !== slide.id);
+          const newIndex = Math.max(0, Math.min(s.index, state.present.slides.length));
+          state.present.slides.splice(newIndex, 0, slide)
+        }
+      })
     },
 
     addSlideToSelection(state, action: PayloadAction<{ slideId: string }>) {
-      state.selection.slidesId.push(action.payload.slideId);
+      state.present.selection.slidesId.push(action.payload.slideId);
     },
 
     removeSlideFromSelection(
       state,
       action: PayloadAction<{ clearAll?: boolean; slideId?: string }>,
     ) {
-      if (action.payload.clearAll) state.selection.slidesId = [];
+      if (action.payload.clearAll) state.present.selection.slidesId = [];
       else
-        state.selection.slidesId = state.selection.slidesId.filter(
-          (id) => id !== action.payload.slideId,
-        );
+        state.present.selection.slidesId =
+          state.present.selection.slidesId.filter(
+            (id) => id !== action.payload.slideId,
+          );
     },
 
     removeObjectFromSelection(
       state,
       action: PayloadAction<{ slideId: string; objId: string }>,
     ) {
-      state.selection.objsInfo.filter(
+      state.present.selection.objsInfo.filter(
         (info) =>
           info.objId !== action.payload.objId &&
           info.slideId !== action.payload.slideId,
       );
     },
+
+    undo(state) {
+      if (state.past.length === 0) return;
+      const previousState = state.past.pop()!;
+      state.future.push({
+        state: state.present,
+        modifiedSlideIds: [
+          state.present.slides[state.present.mainSlide.index].id,
+        ],
+        modifiedObjectsInfo: state.present.selection.objsInfo,
+      });
+      const newMainSlide = previousState.state.slides.find(
+        (s) => s.id == previousState.modifiedObjectsInfo[0]?.slideId,
+      );
+      if (newMainSlide) {
+        state.present.mainSlide.index =
+          previousState.state.slides.indexOf(newMainSlide);
+      }
+
+      state.present = {
+        ...previousState.state,
+        selection: {
+          objsInfo: previousState.modifiedObjectsInfo,
+          slidesId: previousState.modifiedSlideIds,
+        },
+      };
+    },
+
+    redo(state) {
+      if (state.future.length === 0) return;
+      const nextState = state.future.pop()!;
+      state.past.push({
+        state: state.present,
+        modifiedSlideIds: [
+          state.present.slides[state.present.mainSlide.index].id,
+        ],
+        modifiedObjectsInfo: state.present.selection.objsInfo,
+      });
+      const newMainSlide = nextState.state.slides.find(
+        (s) => s.id == nextState.modifiedObjectsInfo[0]?.slideId,
+      );
+      if (newMainSlide) {
+        state.present.mainSlide.index =
+          nextState.state.slides.indexOf(newMainSlide);
+      }
+      state.present = nextState.state;
+    },
   },
 });
+
+export function handleUndoRedoHotkeys(
+  e: KeyboardEvent,
+  canUndo: boolean,
+  canRedo: boolean,
+  dispatch: AppDispatch,
+) {
+  if (e.ctrlKey && e.key === "z") {
+    e.preventDefault();
+    if (canUndo) dispatch(undo());
+  }
+
+  if (e.ctrlKey && e.key === "y") {
+    e.preventDefault();
+    if (canRedo) dispatch(redo());
+  }
+}
+
+export const isAvalibleUndo = (state: {
+  past: ActionInfo[];
+  present: Presentation;
+  future: ActionInfo[];
+}) => {
+  return state.past.length !== 0;
+};
+export const isAvalibleRedo = (state: {
+  past: ActionInfo[];
+  present: Presentation;
+  future: ActionInfo[];
+}) => {
+  return state.future.length !== 0;
+};
 
 export const {
   changeName,
@@ -192,13 +349,15 @@ export const {
   changeBackground,
   addSlideToSelection,
   removeSlideFromSelection,
-  changeSlidesPosition,
+  changeSlidesPositions,
   addObject,
   deleteObj,
-  changeObjPositon,
+  changeObjsPositons,
   editText,
   addObjectToSelection,
   removeObjectFromSelection,
+  undo,
+  redo,
 } = presentationSlice.actions;
 
 export default presentationSlice.reducer;

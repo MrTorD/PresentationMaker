@@ -10,7 +10,6 @@ import { forwardRef, useImperativeHandle } from "react";
 import {
   addSlideToSelection,
   changeMainSlide,
-  changeSlidesPosition,
   removeSlideFromSelection,
 } from "../../../common/store/presentationSlice";
 import { useDispatch } from "react-redux";
@@ -29,6 +28,7 @@ type SlideThumbnailProps = {
     e: React.MouseEvent<Element, MouseEvent>,
     onDrag: onDragFunction,
   ) => void;
+  onDragFinish: (id: string, index: number) => void
 };
 
 const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
@@ -42,6 +42,7 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
     isMain,
     scale,
     onGroupDrag,
+    onDragFinish
   } = props;
 
   const dispatch = useDispatch<AppDispatch>();
@@ -50,13 +51,8 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
     startY: margin * index,
     isResetingSize: true,
     onFinish: (newSize: Size) => {
-      dispatch(
-        changeSlidesPosition({
-          slideId: slide.id,
-          newIndex: index + Math.round(newSize.y / (height + margin)),
-          isNewMainSlide: isMain,
-        }),
-      );
+      const newIndex =  index + Math.round(newSize.y / (height + margin));
+      onDragFinish(slide.id, newIndex);
     },
   });
 
@@ -95,9 +91,8 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
         dispatch(removeSlideFromSelection({ slideId: slide.id }));
       }
     } else {
+      onGroupDrag(e, onDrag)
       dispatch(changeMainSlide({ index }));
-      dispatch(removeSlideFromSelection({ clearAll: true }));
-      if (!isSelected) onMouseDown(e, onDrag);
     }
   };
 
@@ -123,9 +118,6 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
         }
         draggable={false}
         style={slide.background.type === "picture" ? pictureStyle : colorStyle}
-        // onMouseDown={(e: React.MouseEvent) => {
-        //   onMouseDown(e, onDrag);
-        // }}
       >
         {slideObjects}
       </div>

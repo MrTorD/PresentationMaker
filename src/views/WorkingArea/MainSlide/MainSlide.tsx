@@ -5,20 +5,31 @@ import SelectionBox, {
 } from "./SelectionBox/SelectionBox.tsx";
 import SlideObject, { type startDragFunc } from "./SlideObject/SlideObject.js";
 import { useSelector } from "react-redux";
-import { type RootState } from "../../../common/store/index.js";
+import {
+  type AppDispatch,
+  type RootState,
+} from "../../../common/store/index.js";
+import type { ImageField, TextField } from "../../../stock/types.ts";
+import { useDispatch } from "react-redux";
+import { changeObjsPositons } from "../../../common/store/presentationSlice.ts";
 
 function MainSlide() {
   const selection = useSelector(
-    (state: RootState) => state.presentation.selection,
+    (state: RootState) => state.presentation.present.selection,
   );
-  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const slides = useSelector(
+    (state: RootState) => state.presentation.present.slides,
+  );
   const mainSlide = useSelector(
-    (state: RootState) => state.presentation.mainSlide,
+    (state: RootState) => state.presentation.present.mainSlide,
   );
+
+  const dispatch = useDispatch<AppDispatch>();
 
   const selectionRef = useRef<HTMLDivElement | null>(null);
   const selectionDraggerRef = useRef<SelectionBoxDrag>(null);
   const startDragRefs = useRef(new Map<string, startDragFunc>());
+  const finalObjects = useRef<(TextField | ImageField)[]>([]);
 
   const slide = slides[mainSlide.index];
   const width = mainSlide.width;
@@ -36,16 +47,40 @@ function MainSlide() {
     });
   };
 
+  const handleGroupDragFinish = (obj: TextField | ImageField) => {
+    finalObjects.current.push(obj);
+    const draggedObjs = selection.objsInfo.filter(
+      (objInfo) => objInfo.slideId === slide.id,
+    );
+
+    if (finalObjects.current.length >= draggedObjs.length) {
+      dispatch(
+        changeObjsPositons({
+          slideId: slide.id,
+          newObjs: finalObjects.current,
+        }),
+      );
+      finalObjects.current.length = 0;
+    }
+  };
+
   const slideObjects = slide?.slideObjects.map((o) => (
     <SlideObject
       key={o.id}
-      ref={(el: { startDrag: startDragFunc }) => {
-        if (el) startDragRefs.current.set(o.id, el.startDrag);
-        else startDragRefs.current.delete(o.id);
+      ref={(el: {
+        startDrag: startDragFunc;
+        finalObj: TextField | ImageField;
+      }) => {
+        if (el) {
+          startDragRefs.current.set(o.id, el.startDrag);
+        } else {
+          startDragRefs.current.delete(o.id);
+        }
       }}
-      o={o}
+      id={o.id}
       slide={{ id: slide.id, width: mainSlide.width, height: mainSlide.height }}
       onGroupDrag={onGroupDrag}
+      onDragFinish={handleGroupDragFinish}
       isFocused={
         !!selection.objsInfo.find(
           (info) => info.objId === o.id && info.slideId === slide.id,

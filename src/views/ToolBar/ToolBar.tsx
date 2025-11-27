@@ -5,21 +5,52 @@ import {
   addSlide,
   changeBackground,
   changeName,
+  isAvalibleRedo,
+  isAvalibleUndo,
+  redo,
   removeSlide,
+  undo,
 } from "../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const name = useSelector((state: RootState) => state.presentation.name);
-  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const canUndo = useSelector((state: RootState) =>
+    isAvalibleUndo(state.presentation),
+  );
+  const canRedo = useSelector((state: RootState) =>
+    isAvalibleRedo(state.presentation),
+  );
+
+  const name = useSelector(
+    (state: RootState) => state.presentation.present.name,
+  );
+  const slides = useSelector(
+    (state: RootState) => state.presentation.present.slides,
+  );
   const mainSlideIndex = useSelector(
-    (state: RootState) => state.presentation.mainSlide.index,
+    (state: RootState) => state.presentation.present.mainSlide.index,
   );
 
   return (
     <div className={styles.toolbar}>
+      <button
+        className={styles.button}
+        disabled={!canUndo}
+        onClick={() => dispatch(undo())}
+      >
+        Назад
+      </button>
+
+      <button
+        className={styles.button}
+        disabled={!canRedo}
+        onClick={() => dispatch(redo())}
+      >
+        Вперёд
+      </button>
+
       <button
         className={styles.button}
         onClick={() => {

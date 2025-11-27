@@ -8,9 +8,11 @@ import { useDispatch } from "react-redux";
 function WorkingArea() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const slides = useSelector(
+    (state: RootState) => state.presentation.present.slides,
+  );
   const mainSlide = useSelector(
-    (state: RootState) => state.presentation.mainSlide,
+    (state: RootState) => state.presentation.present.mainSlide,
   );
 
   const slide = slides[mainSlide.index];

@@ -4,22 +4,32 @@ import SlideThumbnail from "./SlideThumbnail/SlideThumbnail.tsx";
 import type { startDragFunc } from "../WorkingArea/MainSlide/SlideObject/SlideObject.tsx";
 import { type onDragFunction } from "../../stock/useDragAndDrop.ts";
 import { useSelector } from "react-redux";
-import type { RootState } from "./../../common/store/index.ts";
+import {
+  type AppDispatch,
+  type RootState,
+} from "./../../common/store/index.ts";
+import { useDispatch } from "react-redux";
+import { changeSlidesPositions, removeSlideFromSelection } from "../../common/store/presentationSlice.ts";
 
 function SlideList() {
-  const selection = useSelector(
-    (state: RootState) => state.presentation.selection,
-  );
-  const slides = useSelector((state: RootState) => state.presentation.slides);
-  const mainSlide = useSelector(
-    (state: RootState) => state.presentation.mainSlide,
-  );
-
   const width = 300;
   const height = 200;
   const margin = 20;
 
+  const selection = useSelector(
+    (state: RootState) => state.presentation.present.selection,
+  );
+  const slides = useSelector(
+    (state: RootState) => state.presentation.present.slides,
+  );
+  const mainSlide = useSelector(
+    (state: RootState) => state.presentation.present.mainSlide,
+  );
+
+  const dispatch = useDispatch<AppDispatch>();
   const startDragRefs = useRef(new Map<string, startDragFunc>());
+  const finalSlidesRefs = useRef<{id: string, index: number}[]>([]);
+
   const onGroupDrag = (e: React.MouseEvent, onDrag: onDragFunction) => {
     startDragRefs.current.forEach((startDrag, id) => {
       if (
@@ -31,6 +41,16 @@ function SlideList() {
     });
   };
 
+  const handleGroupDragFinish = (slideId: string, index: number) => {
+    finalSlidesRefs.current.push({id: slideId, index});
+
+    if (finalSlidesRefs.current.length >= selection.slidesId.length + 1) {
+      dispatch(changeSlidesPositions({slidesInfos: finalSlidesRefs.current, newMainIndex: finalSlidesRefs.current[0].index})); //??
+      dispatch(removeSlideFromSelection({clearAll: true}))
+      finalSlidesRefs.current.length = 0;
+    }
+  };
+
   const slideList = slides.map((slide) => {
     return (
       <SlideThumbnail
@@ -39,6 +59,7 @@ function SlideList() {
           else startDragRefs.current.delete(slide.id);
         }}
         onGroupDrag={onGroupDrag}
+        onDragFinish={handleGroupDragFinish}
         key={slide.id}
         slide={slide}
         index={slides.indexOf(slide)}
