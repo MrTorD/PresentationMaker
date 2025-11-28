@@ -2,14 +2,14 @@ import { useRef } from "react";
 import styles from "./SlideList.module.css";
 import SlideThumbnail from "./SlideThumbnail/SlideThumbnail.tsx";
 import type { startDragFunc } from "../WorkingArea/MainSlide/SlideObject/SlideObject.tsx";
-import { type onDragFunction } from "../../stock/useDragAndDrop.ts";
+import { type onDragFunction } from "../../../stock/useDragAndDrop.ts";
 import { useSelector } from "react-redux";
-import {
-  type AppDispatch,
-  type RootState,
-} from "./../../common/store/index.ts";
+import type { AppDispatch, RootState } from "./../../../common/store/index.ts";
 import { useDispatch } from "react-redux";
-import { changeSlidesPositions, removeSlideFromSelection } from "../../common/store/presentationSlice.ts";
+import {
+  changeSlidesPositions,
+  removeSlideFromSelection,
+} from "../../../common/store/presentationSlice.ts";
 
 function SlideList() {
   const width = 300;
@@ -28,7 +28,7 @@ function SlideList() {
 
   const dispatch = useDispatch<AppDispatch>();
   const startDragRefs = useRef(new Map<string, startDragFunc>());
-  const finalSlidesRefs = useRef<{id: string, index: number}[]>([]);
+  const finalSlidesRefs = useRef<{ id: string; index: number }[]>([]);
 
   const onGroupDrag = (e: React.MouseEvent, onDrag: onDragFunction) => {
     startDragRefs.current.forEach((startDrag, id) => {
@@ -42,11 +42,13 @@ function SlideList() {
   };
 
   const handleGroupDragFinish = (slideId: string, index: number) => {
-    finalSlidesRefs.current.push({id: slideId, index});
+    finalSlidesRefs.current.push({ id: slideId, index });
 
     if (finalSlidesRefs.current.length >= selection.slidesId.length + 1) {
-      dispatch(changeSlidesPositions({slidesInfos: finalSlidesRefs.current, newMainIndex: finalSlidesRefs.current[0].index})); //??
-      dispatch(removeSlideFromSelection({clearAll: true}))
+      dispatch(
+        changeSlidesPositions({ slidesInfos: [...finalSlidesRefs.current] }),
+      );
+      dispatch(removeSlideFromSelection({ clearAll: true }));
       finalSlidesRefs.current.length = 0;
     }
   };

@@ -1,8 +1,11 @@
-import { addSlide } from "../../common/store/presentationSlice.ts";
+import { addSlide } from "../../../common/store/presentationSlice.ts";
 import styles from "./WorkingArea.module.css";
 import MainSlide from "./MainSlide/MainSlide.tsx";
 import { useSelector } from "react-redux";
-import { type AppDispatch, type RootState } from "../../common/store/index.ts";
+import {
+  type AppDispatch,
+  type RootState,
+} from "../../../common/store/index.ts";
 import { useDispatch } from "react-redux";
 
 function WorkingArea() {

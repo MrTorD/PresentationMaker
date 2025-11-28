@@ -1,6 +1,6 @@
 import styles from "./ToolBar.module.css";
 import { useDispatch } from "react-redux";
-import { type AppDispatch, type RootState } from "../../common/store/index.ts";
+import type { AppDispatch, RootState } from "../../../common/store/index.ts";
 import {
   addSlide,
   changeBackground,
@@ -10,10 +10,22 @@ import {
   redo,
   removeSlide,
   undo,
-} from "../../common/store/presentationSlice.ts";
+} from "../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
+import { account } from "../../../../appwrite.ts";
+import type { Models } from "appwrite";
 
-function ToolBar() {
+async function logout(setUser: (user: Models.User | null) => void) {
+  await account.deleteSessions();
+  setUser(null);
+}
+
+type ToolBarProps = {
+  setUser: (user: Models.User | null) => void;
+};
+
+function ToolBar(props: ToolBarProps) {
+  const setUser = props.setUser;
   const dispatch = useDispatch<AppDispatch>();
 
   const canUndo = useSelector((state: RootState) =>
@@ -112,6 +124,7 @@ function ToolBar() {
         >
           Подтвердить
         </button>
+        <button onClick={() => logout(setUser)}>Выйти</button>
       </label>
     </div>
   );

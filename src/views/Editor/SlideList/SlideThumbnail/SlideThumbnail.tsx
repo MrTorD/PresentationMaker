@@ -1,19 +1,19 @@
 import ObjectThumbnail from "./ObjectThumbnail/ObjectThumbnail";
-import type { Slide } from "../../../stock/types";
+import type { Slide } from "../../../../stock/types";
 import styles from "./SlideThumbnail.module.css";
 import {
   useDragAndDrop,
   type onDragFunction,
   type Size,
-} from "../../../stock/useDragAndDrop";
+} from "../../../../stock/useDragAndDrop";
 import { forwardRef, useImperativeHandle } from "react";
 import {
   addSlideToSelection,
   changeMainSlide,
   removeSlideFromSelection,
-} from "../../../common/store/presentationSlice";
+} from "../../../../common/store/presentationSlice";
 import { useDispatch } from "react-redux";
-import { type AppDispatch } from "../../../common/store";
+import type { AppDispatch } from "../../../../common/store";
 
 type SlideThumbnailProps = {
   slide: Slide;
@@ -28,7 +28,7 @@ type SlideThumbnailProps = {
     e: React.MouseEvent<Element, MouseEvent>,
     onDrag: onDragFunction,
   ) => void;
-  onDragFinish: (id: string, index: number) => void
+  onDragFinish: (id: string, index: number) => void;
 };
 
 const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
@@ -42,7 +42,7 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
     isMain,
     scale,
     onGroupDrag,
-    onDragFinish
+    onDragFinish,
   } = props;
 
   const dispatch = useDispatch<AppDispatch>();
@@ -51,7 +51,7 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
     startY: margin * index,
     isResetingSize: true,
     onFinish: (newSize: Size) => {
-      const newIndex =  index + Math.round(newSize.y / (height + margin));
+      const newIndex = index + Math.round(newSize.y / (height + margin));
       onDragFinish(slide.id, newIndex);
     },
   });
@@ -91,7 +91,8 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
         dispatch(removeSlideFromSelection({ slideId: slide.id }));
       }
     } else {
-      onGroupDrag(e, onDrag)
+      if (!isSelected && !isMain) onMouseDown(e, onDrag);
+      else onGroupDrag(e, onDrag);
       dispatch(changeMainSlide({ index }));
     }
   };

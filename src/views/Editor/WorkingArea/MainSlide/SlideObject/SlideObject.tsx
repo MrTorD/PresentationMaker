@@ -4,14 +4,16 @@ import {
   useDragAndDrop,
   type onDragFunction,
   type Size,
-} from "../../../../stock/useDragAndDrop.ts";
+} from "../../../../../stock/useDragAndDrop.ts";
 import Borders from "./Borders/Borders.tsx";
 import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../../../common/store/index.ts";
-import { addObjectToSelection } from "../../../../common/store/presentationSlice.ts";
+import type {
+  AppDispatch,
+  RootState,
+} from "../../../../../common/store/index.ts";
+import { addObjectToSelection } from "../../../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
-import type { RootState } from "../../../../common/store/index.ts";
-import type { ImageField, TextField } from "../../../../stock/types.ts";
+import type { ImageField, TextField } from "../../../../../stock/types.ts";
 
 type SlideObjectProps = {
   id: string;

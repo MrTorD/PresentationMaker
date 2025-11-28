@@ -3,10 +3,10 @@ import {
   useDragAndDrop,
   type onDragFunction,
   type Size,
-} from "../../../../stock/useDragAndDrop";
+} from "../../../../../stock/useDragAndDrop";
 import styles from "./SelectionBox.module.css";
-import { type AppDispatch, type RootState } from "../../../../common/store";
-import { addObjectToSelection } from "../../../../common/store/presentationSlice";
+import type { AppDispatch, RootState } from "../../../../../common/store";
+import { addObjectToSelection } from "../../../../../common/store/presentationSlice";
 import { useSelector } from "react-redux";
 import { forwardRef, useImperativeHandle } from "react";
 

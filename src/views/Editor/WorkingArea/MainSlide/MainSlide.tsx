@@ -1,17 +1,14 @@
 import { useRef } from "react";
-import { type onDragFunction } from "../../../stock/useDragAndDrop.js";
+import { type onDragFunction } from "../../../../stock/useDragAndDrop.ts";
 import SelectionBox, {
   type SelectionBoxDrag,
 } from "./SelectionBox/SelectionBox.tsx";
 import SlideObject, { type startDragFunc } from "./SlideObject/SlideObject.js";
 import { useSelector } from "react-redux";
-import {
-  type AppDispatch,
-  type RootState,
-} from "../../../common/store/index.js";
-import type { ImageField, TextField } from "../../../stock/types.ts";
+import type { AppDispatch, RootState } from "../../../../common/store/index.ts";
+import type { ImageField, TextField } from "../../../../stock/types.ts";
 import { useDispatch } from "react-redux";
-import { changeObjsPositons } from "../../../common/store/presentationSlice.ts";
+import { changeObjsPositons } from "../../../../common/store/presentationSlice.ts";
 
 function MainSlide() {
   const selection = useSelector(

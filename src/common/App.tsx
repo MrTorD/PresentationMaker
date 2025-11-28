@@ -1,54 +1,38 @@
 import "./App.css";
-import SlideList from "../views/SlideList/SlideList";
-import ToolBar from "../views/ToolBar/ToolBar";
-import WorkingArea from "../views/WorkingArea/WorkingArea";
-import styles from "./App.module.css";
-import { useCallback, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { type AppDispatch, type RootState } from "./store/index";
-import {
-  handleUndoRedoHotkeys,
-  isAvalibleRedo,
-  isAvalibleUndo,
-} from "./store/presentationSlice";
-import { useDispatch } from "react-redux";
+import { useEffect, useState } from "react";
+import { account } from "../../appwrite";
+import Editor from "../views/Editor/Editor";
+import AuthPage from "../views/AuthPage/AuthPage";
+import type { Models } from "appwrite";
 
 function App() {
-  const name = useSelector(
-    (state: RootState) => state.presentation.present.name,
-  );
-
-  const canUndo = useSelector((state: RootState) =>
-    isAvalibleUndo(state.presentation),
-  );
-  const canRedo = useSelector((state: RootState) =>
-    isAvalibleRedo(state.presentation),
-  );
-  const dispatch = useDispatch<AppDispatch>();
+  const [user, setUser] = useState<Models.User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = name + " - Presentation";
-  }, [name]);
-
-  const handleKeydown = useCallback(
-    (e: KeyboardEvent) => {
-      handleUndoRedoHotkeys(e, canUndo, canRedo, dispatch);
-    },
-    [canUndo, canRedo, dispatch],
-  );
-
-  useEffect(() => {
-    document.addEventListener("keydown", handleKeydown);
-    return () => document.removeEventListener("keydown", handleKeydown);
-  }, [handleKeydown]);
+    const getUser = async () => {
+      try {
+        const user = await account.get();
+        setUser(user);
+      } catch (err) {
+        console.log(err);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    getUser();
+  }, []);
 
   return (
     <>
-      <ToolBar />
-      <div className={styles["working-area"]}>
-        <SlideList />
-        <WorkingArea />
-      </div>
+      {loading ? (
+        <p>Загрузка...</p>
+      ) : user ? (
+        <Editor setUser={setUser} />
+      ) : (
+        <AuthPage setUser={setUser} />
+      )}
     </>
   );
 }

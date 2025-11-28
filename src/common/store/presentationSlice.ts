@@ -210,27 +210,53 @@ const presentationSlice = createSlice({
       state,
       action: PayloadAction<{
         slidesInfos: {
-          id: string,
+          id: string;
           index: number;
-        }[]
-        newMainIndex: number;
+        }[];
       }>,
     ) {
-      const slideIds = action.payload.slidesInfos.map(slideInfo => slideInfo.id);
-      registerAction(state, slideIds, []);
-      const modifiedSlides = action.payload.slidesInfos.sort((a, b) => a.index - b.index);
+      const slideIds = action.payload.slidesInfos.map(
+        (slideInfo) => slideInfo.id,
+      );
+      if (
+        slideIds.length === 1 &&
+        action.payload.slidesInfos[0].index === state.present.mainSlide.index
+      )
+        return;
 
-      if (modifiedSlides.some(slide => slide.index < 0))
+      const firstSlide = state.present.slides.find(
+        (slide) => slide.id === action.payload.slidesInfos[0].id,
+      );
+      if (
+        slideIds.length === 1 &&
+        firstSlide &&
+        action.payload.slidesInfos[0].index ===
+          state.present.slides.indexOf(firstSlide)
+      ) {
+        return;
+      }
+
+      registerAction(state, slideIds, []);
+      const modifiedSlides = action.payload.slidesInfos.sort(
+        (a, b) => a.index - b.index,
+      );
+
+      if (modifiedSlides.some((slide) => slide.index < 0))
         modifiedSlides.reverse();
 
-      modifiedSlides.forEach(s => {
-        const slide = state.present.slides.find(slide => slide.id === s.id);
+      modifiedSlides.forEach((s) => {
+        const slide = state.present.slides.find((slide) => slide.id === s.id);
         if (slide) {
-          state.present.slides = state.present.slides.filter(s => s.id !== slide.id);
-          const newIndex = Math.max(0, Math.min(s.index, state.present.slides.length));
-          state.present.slides.splice(newIndex, 0, slide)
+          state.present.slides = state.present.slides.filter(
+            (s) => s.id !== slide.id,
+          );
+          const newIndex = Math.max(
+            0,
+            Math.min(s.index, state.present.slides.length),
+          );
+          state.present.slides.splice(newIndex, 0, slide);
         }
-      })
+      });
     },
 
     addSlideToSelection(state, action: PayloadAction<{ slideId: string }>) {
