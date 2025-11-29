@@ -1,25 +1,64 @@
 import styles from "./ToolBar.module.css";
 import { useDispatch } from "react-redux";
-import { type AppDispatch, type RootState } from "../../common/store/index.ts";
+import type { AppDispatch, RootState } from "../../../common/store/index.ts";
 import {
   addSlide,
   changeBackground,
   changeName,
+  isAvalibleRedo,
+  isAvalibleUndo,
+  redo,
   removeSlide,
-} from "../../common/store/presentationSlice.ts";
+  undo,
+} from "../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
+import { account } from "../../../../appwrite.ts";
+import { setUser } from "../../../common/store/userSlice.ts";
+import type { Dispatch } from "redux";
+
+async function logout(dispatch: Dispatch) {
+  await account.deleteSessions();
+  dispatch(setUser({ user: null }));
+}
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const name = useSelector((state: RootState) => state.presentation.name);
-  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const canUndo = useSelector((state: RootState) =>
+    isAvalibleUndo(state.presentation),
+  );
+  const canRedo = useSelector((state: RootState) =>
+    isAvalibleRedo(state.presentation),
+  );
+
+  const name = useSelector(
+    (state: RootState) => state.presentation.present.name,
+  );
+  const slides = useSelector(
+    (state: RootState) => state.presentation.present.slides,
+  );
   const mainSlideIndex = useSelector(
-    (state: RootState) => state.presentation.mainSlide.index,
+    (state: RootState) => state.presentation.present.mainSlide.index,
   );
 
   return (
     <div className={styles.toolbar}>
+      <button
+        className={styles.button}
+        disabled={!canUndo}
+        onClick={() => dispatch(undo())}
+      >
+        Назад
+      </button>
+
+      <button
+        className={styles.button}
+        disabled={!canRedo}
+        onClick={() => dispatch(redo())}
+      >
+        Вперёд
+      </button>
+
       <button
         className={styles.button}
         onClick={() => {
@@ -81,6 +120,7 @@ function ToolBar() {
         >
           Подтвердить
         </button>
+        <button onClick={() => logout(dispatch)}>Выйти</button>
       </label>
     </div>
   );

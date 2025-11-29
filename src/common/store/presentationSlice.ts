@@ -1,169 +1,126 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import initialState from "./initialPresentation";
-import type {
-  Slide,
-  Picture,
-  Color,
-  TextField,
-  ImageField,
-} from "../../stock/types";
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import initialPresentation from "./initialPresentation";
+import type { Presentation } from "../../stock/types";
+import type { AppDispatch } from ".";
+import { loadAndValidatePresentation } from "./presentationLoader";
+import {
+  addSlideReducer,
+  changeMainSlideReducer,
+  changeNameReducer,
+  redoReducer,
+  removeSlideReducer,
+  undoReducer,
+} from "./reducers/general";
+import {
+  addObjectReducer,
+  addSlideToSelectionReducer,
+  changeBackgroundReducer,
+  changeObjsPositonsReducer,
+  changeSlidesPositionsReducer,
+  deleteObjReducer,
+  removeSlideFromSelectionReducer,
+} from "./reducers/slides";
+import { addObjectToSelectionReducer, editTextReducer } from "./reducers/objects";
 
-const uuid = crypto.randomUUID.bind(crypto);
+export type ActionInfo = {
+  state: Presentation;
+  modifiedSlideIds: string[];
+  modifiedObjectsInfo: {
+    slideId: string;
+    objId: string;
+  }[];
+};
+
+export type PresentationState = {
+  past: ActionInfo[];
+  present: Presentation;
+  future: ActionInfo[];
+};
 
 const presentationSlice = createSlice({
   name: "Presentation",
-  initialState,
+  initialState: {
+    past: [] as ActionInfo[],
+    present: initialPresentation,
+    future: [] as ActionInfo[],
+  },
   reducers: {
-    changeName(state, action: PayloadAction<{ name: string }>) {
-      state.name = action.payload.name;
-    },
+    undo: undoReducer,
+    redo: redoReducer,
+    changeName: changeNameReducer,
+    changeMainSlide: changeMainSlideReducer,
 
-    changeMainSlide(state, action: PayloadAction<{ index: number }>) {
-      state.mainSlide.index = action.payload.index;
-    },
+    addSlide: addSlideReducer,
+    removeSlide: removeSlideReducer,
+    changeBackground: changeBackgroundReducer,
+    changeSlidesPositions: changeSlidesPositionsReducer,
+    addSlideToSelection: addSlideToSelectionReducer,
+    removeSlideFromSelection: removeSlideFromSelectionReducer,
 
-    addSlide(state, action: PayloadAction<{ background?: Color | Picture }>) {
-      const slide: Slide = {
-        id: uuid(),
-        background: action.payload.background || {
-          type: "color",
-          src: "#808080",
-        },
-        slideObjects: [],
-      };
-      state.slides.push(slide);
-    },
-    removeSlide(state, action: PayloadAction<{ id: string }>) {
-      state.slides = state.slides.filter((s) => s.id !== action.payload.id);
-    },
-
-    changeBackground(
-      state,
-      action: PayloadAction<{
-        slideId: string;
-        src: string;
-        type: "color" | "picture";
-      }>,
-    ) {
-      const slide = state.slides.find(
-        (slide) => slide.id === action.payload.slideId,
-      );
-      if (slide)
-        slide.background = {
-          src: action.payload.src,
-          type: action.payload.type,
-        };
-    },
-
-    addObject(
-      state,
-      action: PayloadAction<{
-        slideId: string;
-        object: TextField | ImageField;
-      }>,
-    ) {
-      const slide = state.slides.find((s) => s.id === action.payload.slideId);
-      slide?.slideObjects.push(action.payload.object);
-    },
-
-    deleteObj(
-      state,
-      action: PayloadAction<{ slideId: string; objId: string }>,
-    ) {
-      const slide = state.slides.find((s) => s.id === action.payload.slideId);
-      if (slide)
-        slide.slideObjects = slide.slideObjects.filter(
-          (o) => o.id !== action.payload.objId,
-        );
-    },
-
-    changeObjPositon(
-      state,
-      action: PayloadAction<{
-        slideId: string;
-        objId: string;
-        newPosition: { x: number; y: number; w: number; h: number };
-      }>,
-    ) {
-      const slide = state.slides.find((s) => s.id === action.payload.slideId);
-      const o = slide?.slideObjects.find((o) => o.id === action.payload.objId);
-      if (slide && o)
-        slide.slideObjects[slide.slideObjects.indexOf(o)] = {
-          ...o,
-          ...action.payload.newPosition,
-        };
-    },
-
-    editText(
-      state,
-      action: PayloadAction<{
-        slideId: string;
-        objId: string;
-        newText: string;
-      }>,
-    ) {
-      const slideObjects = state.slides.find(
-        (s) => s.id === action.payload.slideId,
-      )?.slideObjects;
-      const o = slideObjects?.find(
-        (o) => o.type === "text" && o.id === action.payload.objId,
-      );
-      if (slideObjects && o)
-        slideObjects[slideObjects.indexOf(o)] = {
-          ...(o as TextField),
-          text: action.payload.newText,
-        };
-    },
-
-    addObjectToSelection(
-      state,
-      action: PayloadAction<{
-        slideId: string;
-        clearPrevious: boolean;
-        objIds: string[];
-      }>,
-    ) {
-      const objInfos = action.payload.objIds.map((objId) => {
-        return { objId, slideId: action.payload.slideId };
-      });
-      state.selection.objsInfo = action.payload.clearPrevious
-        ? objInfos
-        : [...state.selection.objsInfo, ...objInfos];
-    },
-
-    changeSlidesPosition(
-      state,
-      action: PayloadAction<{
-        slideIds: string[];
-        newIndex: number;
-        isNewMainSlide: boolean;
-      }>,
-    ) {
-      const idSet = new Set(action.payload.slideIds);
-      const slides = state.slides.filter((slide) => idSet.has(slide.id));
-      if (slides[Math.max(action.payload.newIndex, 0)] === undefined)
-        slides.push(...slides);
-      else slides.splice(action.payload.newIndex, 0, ...slides);
-      if (action.payload.isNewMainSlide)
-        state.mainSlide.index = action.payload.newIndex;
-    },
-
-    addSlideToSelection(state, action: PayloadAction<{ slideId: string }>) {
-      state.selection.slidesId.push(action.payload.slideId);
-    },
-
-    removeObjectFromSelection(
-      state,
-      action: PayloadAction<{ slideId: string; objId: string }>,
-    ) {
-      state.selection.objsInfo.filter(
-        (info) =>
-          info.objId !== action.payload.objId &&
-          info.slideId !== action.payload.slideId,
-      );
-    },
+    addObject: addObjectReducer,
+    deleteObj: deleteObjReducer,
+    changeObjsPositons: changeObjsPositonsReducer,
+    editText: editTextReducer,
+    addObjectToSelection: addObjectToSelectionReducer,
+    removeObjectFromSelection: removeSlideFromSelectionReducer,
+  },
+  extraReducers(builder) {
+    builder.addCase(
+      fetchPresentation.fulfilled,
+      (state, action: PayloadAction<Presentation | undefined>) => {
+        if (action.payload !== undefined) {
+          state.present = action.payload;
+          state.past = [];
+          state.future = [];
+        }
+      },
+    );
   },
 });
+
+export function handleUndoRedoHotkeys(
+  e: KeyboardEvent,
+  canUndo: boolean,
+  canRedo: boolean,
+  dispatch: AppDispatch,
+) {
+  if (e.ctrlKey && e.key === "z") {
+    e.preventDefault();
+    if (canUndo) dispatch(undo());
+  }
+
+  if (e.ctrlKey && e.key === "y") {
+    e.preventDefault();
+    if (canRedo) dispatch(redo());
+  }
+}
+
+export const isAvalibleUndo = (state: {
+  past: ActionInfo[];
+  present: Presentation;
+  future: ActionInfo[];
+}) => {
+  return state.past.length !== 0;
+};
+export const isAvalibleRedo = (state: {
+  past: ActionInfo[];
+  present: Presentation;
+  future: ActionInfo[];
+}) => {
+  return state.future.length !== 0;
+};
+
+export const fetchPresentation = createAsyncThunk(
+  "Presentation/fetchPresentation",
+  async (rowId: string) => {
+    const presentation = await loadAndValidatePresentation(rowId);
+    return presentation;
+  },
+);
 
 export const {
   changeName,
@@ -172,14 +129,16 @@ export const {
   removeSlide,
   changeBackground,
   addSlideToSelection,
-  changeSlidesPosition,
+  removeSlideFromSelection,
+  changeSlidesPositions,
   addObject,
   deleteObj,
-  changeObjPositon,
+  changeObjsPositons,
   editText,
   addObjectToSelection,
   removeObjectFromSelection,
+  undo,
+  redo,
 } = presentationSlice.actions;
 
 export default presentationSlice.reducer;
-

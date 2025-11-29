@@ -1,19 +1,19 @@
 import styles from "./Borders.module.css";
-import type { ImageField, TextField } from "../../../../../stock/types.js";
+import type { ImageField, TextField } from "../../../../../../stock/types.js";
 import {
   type onDragFunction,
   type Size,
-} from "../../../../../stock/useDragAndDrop.js";
+} from "../../../../../../stock/useDragAndDrop.js";
 import {
   defineBordersParams,
   definePointParams,
 } from "./borders&dragParams.js";
 import { useDispatch } from "react-redux";
-import { type AppDispatch } from "../../../../../common/store/index.js";
+import type { AppDispatch } from "../../../../../../common/store/index.js";
 import {
   addObjectToSelection,
   removeObjectFromSelection,
-} from "../../../../../common/store/presentationSlice.js";
+} from "../../../../../../common/store/presentationSlice.js";
 
 type BordersProps = {
   slide: {

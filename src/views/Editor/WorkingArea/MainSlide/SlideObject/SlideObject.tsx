@@ -1,27 +1,29 @@
 import styles from "./SlideObject.module.css";
-import type { ImageField, TextField } from "../../../../stock/types.ts";
 import { forwardRef, useImperativeHandle } from "react";
 import {
   useDragAndDrop,
   type onDragFunction,
   type Size,
-} from "../../../../stock/useDragAndDrop.ts";
+} from "../../../../../stock/useDragAndDrop.ts";
 import Borders from "./Borders/Borders.tsx";
 import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../../../common/store/index.ts";
-import {
-  addObjectToSelection,
-  changeObjPositon,
-} from "../../../../common/store/presentationSlice.ts";
+import type {
+  AppDispatch,
+  RootState,
+} from "../../../../../common/store/index.ts";
+import { addObjectToSelection } from "../../../../../common/store/presentationSlice.ts";
+import { useSelector } from "react-redux";
+import type { ImageField, TextField } from "../../../../../stock/types.ts";
 
 type SlideObjectProps = {
-  o: TextField | ImageField;
+  id: string;
   slide: {
     id: string;
     width: number;
     height: number;
   };
   isFocused: boolean;
+  onDragFinish: (obj: TextField | ImageField) => void;
   onGroupDrag: (
     e: React.MouseEvent<Element, MouseEvent>,
     onDrag: onDragFunction,
@@ -34,7 +36,16 @@ export type startDragFunc = (
 ) => void;
 
 const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
-  const { o, slide, isFocused, onGroupDrag } = props;
+  const { id, slide, isFocused, onDragFinish, onGroupDrag } = props;
+
+  const o = useSelector((state: RootState) => {
+    const currentSlide = state.presentation.present.slides.find(
+      (s) => s.id === slide.id,
+    );
+    if (currentSlide) {
+      return currentSlide.slideObjects.find((o) => o.id === id);
+    }
+  });
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -43,25 +54,24 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
   }));
 
   const { size, onMouseDown } = useDragAndDrop({
-    startX: o.x,
-    startY: o.y,
-    startW: o.w,
-    startH: o.h,
-    onFinish: (newSize: Size) =>
-      dispatch(
-        changeObjPositon({
-          slideId: slide.id,
-          objId: o.id,
-          newPosition: {
-            x: newSize.x,
-            y: newSize.y,
-            w: newSize.w,
-            h: newSize.h,
-          },
-        }),
-      ),
+    startX: o?.x,
+    startY: o?.y,
+    startW: o?.w,
+    startH: o?.h,
+    onFinish: (newSize: Size) => {
+      onDragFinish({
+        ...o!,
+        x: newSize.x,
+        y: newSize.y,
+        w: newSize.w,
+        h: newSize.h,
+      });
+    },
+
     isResetingSize: false,
   });
+
+  if (!o) return;
 
   const onDrag = (
     delta: { x: number; y: number },

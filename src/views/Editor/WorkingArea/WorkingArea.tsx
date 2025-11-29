@@ -1,16 +1,21 @@
-import { addSlide } from "../../common/store/presentationSlice.ts";
+import { addSlide } from "../../../common/store/presentationSlice.ts";
 import styles from "./WorkingArea.module.css";
 import MainSlide from "./MainSlide/MainSlide.tsx";
 import { useSelector } from "react-redux";
-import { type AppDispatch, type RootState } from "../../common/store/index.ts";
+import {
+  type AppDispatch,
+  type RootState,
+} from "../../../common/store/index.ts";
 import { useDispatch } from "react-redux";
 
 function WorkingArea() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const slides = useSelector((state: RootState) => state.presentation.slides);
+  const slides = useSelector(
+    (state: RootState) => state.presentation.present.slides,
+  );
   const mainSlide = useSelector(
-    (state: RootState) => state.presentation.mainSlide,
+    (state: RootState) => state.presentation.present.mainSlide,
   );
 
   const slide = slides[mainSlide.index];

@@ -68,6 +68,15 @@ export function useDragAndDrop(args: useDragAndDropArgs): useDragAndDropReturn {
       });
   }, [isResetingSize, isDragging, startX, startY, startW, startH]);
 
+  useEffect(() => {
+    setSize({
+      x: startX || 0,
+      y: startY || 0,
+      w: startW || 0,
+      h: startH || 0,
+    });
+  }, [startX, startY, startW, startH]);
+
   const onMouseDown = (e: React.MouseEvent, onDrag: onDragFunction) => {
     e.preventDefault();
     startSize.current = {

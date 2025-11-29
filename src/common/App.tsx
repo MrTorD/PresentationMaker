@@ -1,44 +1,38 @@
+const presentationId = "1";
+
 import "./App.css";
-import SlideList from "../views/SlideList/SlideList";
-import ToolBar from "../views/ToolBar/ToolBar";
-import WorkingArea from "../views/WorkingArea/WorkingArea";
-import styles from "./App.module.css";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { account } from "../../appwrite";
+import Editor from "../views/Editor/Editor";
+import AuthPage from "../views/AuthPage/AuthPage";
 import { useSelector } from "react-redux";
-import { type AppDispatch, type RootState } from "./store/index";
+import type { AppDispatch, RootState } from "./store";
 import { useDispatch } from "react-redux";
-import { changeMainSlide } from "./store/presentationSlice";
+import { setUser } from "./store/userSlice";
+import { fetchPresentation } from "./store/presentationSlice";
 
 function App() {
-  const name = useSelector((state: RootState) => state.presentation.name);
-  const slides = useSelector((state: RootState) => state.presentation.slides);
-  const mainSlide = useSelector(
-    (state: RootState) => state.presentation.mainSlide,
-  );
-
+  const user = useSelector((state: RootState) => state.user.user);
   const dispatch = useDispatch<AppDispatch>();
 
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    document.title = name + " - Presentation";
-  }, [name]);
+    const getUser = async () => {
+      try {
+        const user = await account.get();
+        dispatch(setUser({ user }));
+        dispatch(fetchPresentation(presentationId));
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    getUser();
+  }, [dispatch]);
 
-  let newMainSlideIndex = mainSlide.index;
-
-  while (!slides[newMainSlideIndex] && newMainSlideIndex > 0) {
-    newMainSlideIndex--;
-  }
-
-  if (newMainSlideIndex !== mainSlide.index)
-    dispatch(changeMainSlide({ index: newMainSlideIndex }));
-  return (
-    <>
-      <ToolBar />
-      <div className={styles["working-area"]}>
-        <SlideList />
-        <WorkingArea />
-      </div>
-    </>
-  );
+  return <>{loading ? <p>Загрузка...</p> : user ? <Editor /> : <AuthPage />}</>;
 }
 
 export default App;
