@@ -1,5 +1,6 @@
 export type Presentation = {
   name: string;
+  id: string;
   slides: Slide[];
   mainSlide: {
     index: number;

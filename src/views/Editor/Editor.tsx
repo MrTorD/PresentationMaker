@@ -11,14 +11,9 @@ import {
   isAvalibleUndo,
 } from "../../common/store/presentationSlice";
 import { useDispatch } from "react-redux";
-import type { Models } from "appwrite";
 
-type EditorProps = {
-  setUser: (user: Models.User | null) => void;
-};
-
-function Editor(props: EditorProps) {
-  const setUser = props.setUser;
+function Editor() {
+  const dispatch = useDispatch<AppDispatch>();
 
   const name = useSelector(
     (state: RootState) => state.presentation.present.name,
@@ -30,7 +25,6 @@ function Editor(props: EditorProps) {
   const canRedo = useSelector((state: RootState) =>
     isAvalibleRedo(state.presentation),
   );
-  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
     document.title = name + " - Presentation";
@@ -50,7 +44,7 @@ function Editor(props: EditorProps) {
 
   return (
     <>
-      <ToolBar setUser={setUser} />
+      <ToolBar />
       <div className={styles["editor-area"]}>
         <SlideList />
         <WorkingArea />

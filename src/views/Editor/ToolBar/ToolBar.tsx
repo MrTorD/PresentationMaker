@@ -13,19 +13,15 @@ import {
 } from "../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
 import { account } from "../../../../appwrite.ts";
-import type { Models } from "appwrite";
+import { setUser } from "../../../common/store/userSlice.ts";
+import type { Dispatch } from "redux";
 
-async function logout(setUser: (user: Models.User | null) => void) {
+async function logout(dispatch: Dispatch) {
   await account.deleteSessions();
-  setUser(null);
+  dispatch(setUser({ user: null }));
 }
 
-type ToolBarProps = {
-  setUser: (user: Models.User | null) => void;
-};
-
-function ToolBar(props: ToolBarProps) {
-  const setUser = props.setUser;
+function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
 
   const canUndo = useSelector((state: RootState) =>
@@ -124,7 +120,7 @@ function ToolBar(props: ToolBarProps) {
         >
           Подтвердить
         </button>
-        <button onClick={() => logout(setUser)}>Выйти</button>
+        <button onClick={() => logout(dispatch)}>Выйти</button>
       </label>
     </div>
   );

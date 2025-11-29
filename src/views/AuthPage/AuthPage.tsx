@@ -1,15 +1,13 @@
-// src/components/AuthForms.jsx
 import { useState } from "react";
 import { account, ID } from "../../../appwrite";
-import { AppwriteException, type Models } from "appwrite";
+import { AppwriteException } from "appwrite";
 import styles from "./AuthPage.module.css";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../common/store";
+import { setUser } from "../../common/store/userSlice";
 
-type AuthPageProps = {
-  setUser: React.Dispatch<React.SetStateAction<Models.User | null>>;
-};
-
-function AuthPage(props: AuthPageProps) {
-  const setUser = props.setUser;
+function AuthPage() {
+  const dispatch = useDispatch<AppDispatch>();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,11 +24,11 @@ function AuthPage(props: AuthPageProps) {
         await account.create(ID.unique(), email, password, name);
         await account.createEmailPasswordSession(email, password);
         const user = await account.get();
-        setUser(user);
+        dispatch(setUser({ user }));
       } else {
         await account.createEmailPasswordSession(email, password);
         const user = await account.get();
-        setUser(user);
+        dispatch(setUser({ user }));
       }
     } catch (err) {
       if (err instanceof Error || err instanceof AppwriteException)
@@ -40,7 +38,7 @@ function AuthPage(props: AuthPageProps) {
 
   return (
     <div className={styles["form"]}>
-      <h2>{isRegisterMode ? "Регистрация" : "Вход в аккаунт"}</h2>
+      <h2>{isRegisterMode ? "Регистрация" : "Вход"}</h2>
       <form onSubmit={handleAuthSubmit}>
         {isRegisterMode && (
           <div>
