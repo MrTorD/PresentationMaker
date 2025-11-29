@@ -21,12 +21,12 @@ function AuthPage() {
 
     try {
       if (isRegisterMode) {
-        await account.create(ID.unique(), email, password, name);
-        await account.createEmailPasswordSession(email, password);
+        await account.create({userId: ID.unique(), email, password, name});
+        await account.createEmailPasswordSession({email, password});
         const user = await account.get();
         dispatch(setUser({ user }));
       } else {
-        await account.createEmailPasswordSession(email, password);
+        await account.createEmailPasswordSession({email, password});
         const user = await account.get();
         dispatch(setUser({ user }));
       }
