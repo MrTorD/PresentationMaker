@@ -1,0 +1,13 @@
+.slide-preview-container {
+  position: relative;
+}
+
+.slide-preview,
+.selected-slide-preview {
+  width: 100vw;
+  height: 100svh;
+  position: absolute;
+  background-size: cover;
+  overflow: hidden;
+  user-select: none;
+}

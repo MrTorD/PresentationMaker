@@ -57,10 +57,10 @@ const SelectionBox = forwardRef<SelectionBoxDrag | null, SelectionBoxProps>(
     const dispatch = useDispatch<AppDispatch>();
 
     const mainSlide = useSelector(
-      (state: RootState) => state.presentation.present.mainSlide,
+      (state: RootState) => state.presentation!.present.mainSlide,
     );
     const slides = useSelector(
-      (state: RootState) => state.presentation.present.slides,
+      (state: RootState) => state.presentation!.present.slides,
     );
 
     const slide = slides[mainSlide.index];

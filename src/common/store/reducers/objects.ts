@@ -11,6 +11,7 @@ export function editTextReducer(
     newText: string;
   }>,
 ) {
+  if (state === null) return;
   const slideObjects = state.present.slides.find(
     (s) => s.id === action.payload.slideId,
   )?.slideObjects;
@@ -38,6 +39,7 @@ export function addObjectToSelectionReducer(
     objIds: string[];
   }>,
 ) {
+  if (state === null) return;
   const objInfos = action.payload.objIds.map((objId) => {
     return { objId, slideId: action.payload.slideId };
   });
@@ -46,10 +48,11 @@ export function addObjectToSelectionReducer(
     : [...state.present.selection.objsInfo, ...objInfos];
 }
 
-export function removeObjectFromSelection(
+export function removeObjectFromSelectionReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ slideId: string; objId: string }>,
 ) {
+  if (state === null) return;
   state.present.selection.objsInfo.filter(
     (info) =>
       info.objId !== action.payload.objId &&

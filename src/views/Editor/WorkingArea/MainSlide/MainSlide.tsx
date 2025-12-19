@@ -12,13 +12,13 @@ import { changeObjsPositons } from "../../../../common/store/presentationSlice.t
 
 function MainSlide() {
   const selection = useSelector(
-    (state: RootState) => state.presentation.present.selection,
+    (state: RootState) => state.presentation!.present.selection,
   );
   const slides = useSelector(
-    (state: RootState) => state.presentation.present.slides,
+    (state: RootState) => state.presentation!.present.slides,
   );
   const mainSlide = useSelector(
-    (state: RootState) => state.presentation.present.mainSlide,
+    (state: RootState) => state.presentation!.present.mainSlide,
   );
 
   const dispatch = useDispatch<AppDispatch>();

@@ -12,10 +12,10 @@ function WorkingArea() {
   const dispatch = useDispatch<AppDispatch>();
 
   const slides = useSelector(
-    (state: RootState) => state.presentation.present.slides,
+    (state: RootState) => state.presentation!.present.slides,
   );
   const mainSlide = useSelector(
-    (state: RootState) => state.presentation.present.mainSlide,
+    (state: RootState) => state.presentation!.present.mainSlide,
   );
 
   const slide = slides[mainSlide.index];

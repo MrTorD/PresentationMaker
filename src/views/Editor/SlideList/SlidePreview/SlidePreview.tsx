@@ -1,6 +1,6 @@
 import ObjectThumbnail from "./ObjectThumbnail/ObjectThumbnail";
 import type { Slide } from "../../../../stock/types";
-import styles from "./SlideThumbnail.module.css";
+import styles from "./SlidePreview.module.css";
 import {
   useDragAndDrop,
   type onDragFunction,
@@ -15,7 +15,7 @@ import {
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../common/store";
 
-type SlideThumbnailProps = {
+type SlidePreviewProps = {
   slide: Slide;
   index: number;
   width: number;
@@ -31,7 +31,7 @@ type SlideThumbnailProps = {
   onDragFinish: (id: string, index: number) => void;
 };
 
-const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
+const SlidePreview = forwardRef((props: SlidePreviewProps, ref) => {
   const {
     slide,
     index,
@@ -99,7 +99,7 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
 
   return (
     <div
-      className={styles["slide-thumbnail-container"]}
+      className={styles["slide-preview-container"]}
       style={{ top: size.y }}
       onMouseDown={(e: React.MouseEvent) => handleDrag(e)}
     >
@@ -107,15 +107,15 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
         value={index + 1}
         className={
           isSelected || isMain
-            ? styles["selected-slide-thumbnail-marker"]
-            : styles["slide-thumbnail-marker"]
+            ? styles["selected-slide-preview-marker"]
+            : styles["slide-preview-marker"]
         }
       ></li>
       <div
         className={
           isSelected || isMain
-            ? styles["selected-slide-thumbnail"]
-            : styles["slide-thumbnail"]
+            ? styles["selected-slide-preview"]
+            : styles["slide-preview"]
         }
         draggable={false}
         style={slide.background.type === "picture" ? pictureStyle : colorStyle}
@@ -126,6 +126,6 @@ const SlideThumbnail = forwardRef((props: SlideThumbnailProps, ref) => {
   );
 });
 
-SlideThumbnail.displayName = "SlideThumbnail;";
+SlidePreview.displayName = "SlidePreview;";
 
-export default SlideThumbnail;
+export default SlidePreview;

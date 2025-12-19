@@ -1,4 +1,7 @@
-import type { onDragFunction, Size } from "../../../../../stock/useDragAndDrop";
+import type {
+  onDragFunction,
+  Size,
+} from "../../../../../../stock/useDragAndDrop";
 
 type PointParams = {
   left: number;

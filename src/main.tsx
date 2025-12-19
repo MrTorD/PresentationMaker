@@ -4,16 +4,16 @@ import "./../index.css";
 import App from "./common/App.tsx";
 import store from "./common/store/index.ts";
 import { Provider } from "react-redux";
-import { startAutosaving } from "./stock/autosave.ts";
+import { BrowserRouter } from "react-router-dom";
 
 const root = createRoot(document.getElementById("root")!);
-
-startAutosaving(store);
 
 root.render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </Provider>
   </StrictMode>,
 );

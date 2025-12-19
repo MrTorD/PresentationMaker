@@ -1,9 +1,9 @@
-.slide-thumbnail-container {
+.slide-preview-container {
   position: relative;
 }
 
-.slide-thumbnail,
-.selected-slide-thumbnail {
+.slide-preview,
+.selected-slide-preview {
   position: relative;
   overflow: hidden;
   cursor: pointer;
@@ -12,20 +12,20 @@
   user-select: none;
 }
 
-.selected-slide-thumbnail {
+.selected-slide-preview {
   outline: 4px solid rgb(192 13 0 / 69%);
   z-index: 1;
 }
 
-.slide-thumbnail:hover {
+.slide-preview:hover {
   outline-color: #646cff;
 }
 
-.slide-thumbnail-marker,
-.selected-slide-thumbnail-marker {
+.slide-preview-marker,
+.selected-slide-preview-marker {
   position: absolute;
 }
 
-.selected-slide-thumbnail-marker {
+.selected-slide-preview-marker {
   color: rgb(255 78 24 / 92.5%);
 }

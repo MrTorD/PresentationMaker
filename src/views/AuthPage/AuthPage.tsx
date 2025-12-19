@@ -3,10 +3,13 @@ import { account, ID } from "../../../appwrite";
 import { AppwriteException } from "appwrite";
 import styles from "./AuthPage.module.css";
 import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../common/store";
+import type { AppDispatch, RootState } from "../../common/store";
 import { setUser } from "../../common/store/userSlice";
+import { useSelector } from "react-redux";
+import { Navigate } from "react-router-dom";
 
 function AuthPage() {
+  const user = useSelector((state: RootState) => state.user.user);
   const dispatch = useDispatch<AppDispatch>();
 
   const [email, setEmail] = useState("");
@@ -15,18 +18,20 @@ function AuthPage() {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [error, setError] = useState("");
 
+  if (user) return <Navigate replace to="/"></Navigate>;
+
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
     try {
       if (isRegisterMode) {
-        await account.create({userId: ID.unique(), email, password, name});
-        await account.createEmailPasswordSession({email, password});
+        await account.create({ userId: ID.unique(), email, password, name });
+        await account.createEmailPasswordSession({ email, password });
         const user = await account.get();
         dispatch(setUser({ user }));
       } else {
-        await account.createEmailPasswordSession({email, password});
+        await account.createEmailPasswordSession({ email, password });
         const user = await account.get();
         dispatch(setUser({ user }));
       }

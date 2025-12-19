@@ -39,7 +39,7 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
   const { id, slide, isFocused, onDragFinish, onGroupDrag } = props;
 
   const o = useSelector((state: RootState) => {
-    const currentSlide = state.presentation.present.slides.find(
+    const currentSlide = state.presentation!.present.slides.find(
       (s) => s.id === slide.id,
     );
     if (currentSlide) {

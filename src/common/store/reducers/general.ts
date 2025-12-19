@@ -1,4 +1,8 @@
-import { current, type PayloadAction, type WritableDraft } from "@reduxjs/toolkit";
+import {
+  current,
+  type PayloadAction,
+  type WritableDraft,
+} from "@reduxjs/toolkit";
 import type { ActionInfo, PresentationState } from "../presentationSlice";
 import type { Color, Picture, Presentation, Slide } from "../../../stock/types";
 
@@ -6,6 +10,7 @@ export function changeNameReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ name: string }>,
 ) {
+  if (!state) return;
   registerAction(state, [], []);
   state.present.name = action.payload.name;
 }
@@ -14,6 +19,7 @@ export function changeMainSlideReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ index: number }>,
 ) {
+  if (!state) return;
   state.present.mainSlide.index = action.payload.index;
 }
 
@@ -21,6 +27,7 @@ export function addSlideReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ background?: Color | Picture }>,
 ) {
+  if (!state) return;
   registerAction(state, [], []);
   const slide: Slide = {
     id: crypto.randomUUID(),
@@ -37,6 +44,7 @@ export function removeSlideReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ id: string }>,
 ) {
+  if (!state) return;
   if (
     state.present.slides.length === state.present.mainSlide.index + 1 &&
     state.present.mainSlide.index !== 0
@@ -49,6 +57,7 @@ export function removeSlideReducer(
 }
 
 export function undoReducer(state: WritableDraft<PresentationState>) {
+  if (!state) return;
   if (state.past.length === 0) return;
   const previousState = state.past.pop()!;
   state.future.push({
@@ -74,6 +83,7 @@ export function undoReducer(state: WritableDraft<PresentationState>) {
 }
 
 export function redoReducer(state: WritableDraft<PresentationState>) {
+  if (!state) return;
   if (state.future.length === 0) return;
   const nextState = state.future.pop()!;
   state.past.push({

@@ -5,7 +5,7 @@ import {
   type AppwriteTableRow,
 } from "../../../appwrite";
 import type { Presentation } from "../../stock/types";
-import presentationSchema  from "./presentationSchema.json"
+import presentationSchema from "./presentationSchema.json";
 import Ajv from "ajv";
 
 const ajv = new Ajv();
@@ -28,6 +28,6 @@ export async function loadAndValidatePresentation(id: string) {
     return undefined;
   } catch (err) {
     console.error(err);
-    return undefined;
+    throw err;
   }
 }

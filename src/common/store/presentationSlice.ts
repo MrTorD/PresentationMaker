@@ -3,7 +3,7 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import initialPresentation from "./initialPresentation";
+// import initialPresentation from "./initialPresentation";
 import type { Presentation } from "../../stock/types";
 import type { AppDispatch } from ".";
 import { loadAndValidatePresentation } from "./presentationLoader";
@@ -24,7 +24,12 @@ import {
   deleteObjReducer,
   removeSlideFromSelectionReducer,
 } from "./reducers/slides";
-import { addObjectToSelectionReducer, editTextReducer } from "./reducers/objects";
+import {
+  addObjectToSelectionReducer,
+  editTextReducer,
+  removeObjectFromSelectionReducer,
+} from "./reducers/objects";
+import { AppwriteException } from "appwrite";
 
 export type ActionInfo = {
   state: Presentation;
@@ -39,15 +44,28 @@ export type PresentationState = {
   past: ActionInfo[];
   present: Presentation;
   future: ActionInfo[];
-};
+} | null;
+
+// const notNullableReducer = <T>(
+//   reducer: (
+//     state: NonNullable<PresentationState>,
+//     action: PayloadAction<T>,
+//   ) => void,
+// ) => {
+//   return (state: PresentationState, action: PayloadAction<T>) => {
+//     if (state);
+//       return reducer(state, action);
+//   };
+// };
 
 const presentationSlice = createSlice({
   name: "Presentation",
-  initialState: {
-    past: [] as ActionInfo[],
-    present: initialPresentation,
-    future: [] as ActionInfo[],
-  },
+  // initialState: {
+  //   past: [] as ActionInfo[],
+  //   present: initialPresentation,
+  //   future: [] as ActionInfo[],
+  // },
+  initialState: null as PresentationState,
   reducers: {
     undo: undoReducer,
     redo: redoReducer,
@@ -66,17 +84,20 @@ const presentationSlice = createSlice({
     changeObjsPositons: changeObjsPositonsReducer,
     editText: editTextReducer,
     addObjectToSelection: addObjectToSelectionReducer,
-    removeObjectFromSelection: removeSlideFromSelectionReducer,
+    removeObjectFromSelection: removeObjectFromSelectionReducer,
   },
   extraReducers(builder) {
     builder.addCase(
       fetchPresentation.fulfilled,
       (state, action: PayloadAction<Presentation | undefined>) => {
-        if (action.payload !== undefined) {
-          state.present = action.payload;
-          state.past = [];
-          state.future = [];
+        if (action.payload) {
+          return {
+            present: action.payload,
+            past: [],
+            future: [],
+          };
         }
+        return state;
       },
     );
   },
@@ -106,6 +127,7 @@ export const isAvalibleUndo = (state: {
 }) => {
   return state.past.length !== 0;
 };
+
 export const isAvalibleRedo = (state: {
   past: ActionInfo[];
   present: Presentation;
@@ -114,11 +136,40 @@ export const isAvalibleRedo = (state: {
   return state.future.length !== 0;
 };
 
-export const fetchPresentation = createAsyncThunk(
+export type AppwriteError = {
+  code: number;
+  message: string;
+};
+
+export const fetchPresentation = createAsyncThunk<
+  Presentation,
+  string,
+  { rejectValue: AppwriteError }
+>(
   "Presentation/fetchPresentation",
-  async (rowId: string) => {
-    const presentation = await loadAndValidatePresentation(rowId);
-    return presentation;
+  async (rowId: string, { rejectWithValue }) => {
+    try {
+      const presentation = await loadAndValidatePresentation(rowId);
+      if (!presentation) {
+        return rejectWithValue({
+          code: 404,
+          message: "Презентация не найдена.",
+        });
+      }
+      return presentation;
+    } catch (err) {
+      if (err instanceof AppwriteException)
+        return rejectWithValue({
+          code: err.code,
+          message: err.message,
+        });
+      else {
+        return rejectWithValue({
+          code: 500,
+          message: "Произошла неизвестная ошибка.",
+        });
+      }
+    }
   },
 );
 

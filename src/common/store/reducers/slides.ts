@@ -11,6 +11,7 @@ export function changeBackgroundReducer(
     type: "color" | "picture";
   }>,
 ) {
+  if (!state) return;
   const slide = state.present.slides.find(
     (slide) => slide.id === action.payload.slideId,
   );
@@ -28,6 +29,7 @@ export function addObjectReducer(
     object: TextField | ImageField;
   }>,
 ) {
+  if (!state) return;
   const slide = state.present.slides.find(
     (s) => s.id === action.payload.slideId,
   );
@@ -45,6 +47,7 @@ export function deleteObjReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ slideId: string; objId: string }>,
 ) {
+  if (!state) return;
   const slide = state.present.slides.find(
     (s) => s.id === action.payload.slideId,
   );
@@ -66,6 +69,7 @@ export function changeObjsPositonsReducer(
     newObjs: (TextField | ImageField)[];
   }>,
 ) {
+  if (!state) return;
   const slide = state.present.slides.find(
     (s) => s.id === action.payload.slideId,
   );
@@ -94,6 +98,7 @@ export function addSlideToSelectionReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ slideId: string }>,
 ) {
+  if (!state) return;
   state.present.selection.slidesId.push(action.payload.slideId);
 }
 
@@ -101,6 +106,7 @@ export function removeSlideFromSelectionReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ clearAll?: boolean; slideId?: string }>,
 ) {
+  if (!state) return;
   if (action.payload.clearAll) state.present.selection.slidesId = [];
   else
     state.present.selection.slidesId = state.present.selection.slidesId.filter(
@@ -117,6 +123,7 @@ export function changeSlidesPositionsReducer(
     }[];
   }>,
 ) {
+  if (!state) return;
   const slideIds = action.payload.slidesInfos.map((slideInfo) => slideInfo.id);
   if (
     slideIds.length === 1 &&

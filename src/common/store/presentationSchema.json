@@ -13,10 +13,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "type",
-        "src"
-      ],
+      "required": ["type", "src"],
       "type": "object"
     },
     "ImageField": {
@@ -45,15 +42,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "h",
-        "id",
-        "src",
-        "type",
-        "w",
-        "x",
-        "y"
-      ],
+      "required": ["h", "id", "src", "type", "w", "x", "y"],
       "type": "object"
     },
     "Picture": {
@@ -67,10 +56,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "type",
-        "src"
-      ],
+      "required": ["type", "src"],
       "type": "object"
     },
     "Presentation": {
@@ -92,11 +78,7 @@
               "type": "number"
             }
           },
-          "required": [
-            "index",
-            "width",
-            "height"
-          ],
+          "required": ["index", "width", "height"],
           "type": "object"
         },
         "name": {
@@ -112,13 +94,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "name",
-        "id",
-        "slides",
-        "mainSlide",
-        "selection"
-      ],
+      "required": ["name", "id", "slides", "mainSlide", "selection"],
       "type": "object"
     },
     "Selection": {
@@ -135,10 +111,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "objId",
-              "slideId"
-            ],
+            "required": ["objId", "slideId"],
             "type": "object"
           },
           "type": "array"
@@ -150,10 +123,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "slidesId",
-        "objsInfo"
-      ],
+      "required": ["slidesId", "objsInfo"],
       "type": "object"
     },
     "Slide": {
@@ -179,11 +149,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "id",
-        "slideObjects",
-        "background"
-      ],
+      "required": ["id", "slideObjects", "background"],
       "type": "object"
     },
     "SlideObject": {
@@ -228,19 +194,8 @@
           "type": "number"
         }
       },
-      "required": [
-        "font",
-        "h",
-        "id",
-        "size",
-        "text",
-        "type",
-        "w",
-        "x",
-        "y"
-      ],
+      "required": ["font", "h", "id", "size", "text", "type", "w", "x", "y"],
       "type": "object"
     }
   }
 }
-

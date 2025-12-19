@@ -4,7 +4,6 @@ import type { AppDispatch, RootState } from "../../../common/store/index.ts";
 import {
   addSlide,
   changeBackground,
-  changeName,
   isAvalibleRedo,
   isAvalibleUndo,
   redo,
@@ -15,6 +14,7 @@ import { useSelector } from "react-redux";
 import { account } from "../../../../appwrite.ts";
 import { setUser } from "../../../common/store/userSlice.ts";
 import type { Dispatch } from "redux";
+import { useNavigate } from "react-router-dom";
 
 async function logout(dispatch: Dispatch) {
   await account.deleteSessions();
@@ -23,22 +23,23 @@ async function logout(dispatch: Dispatch) {
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
 
   const canUndo = useSelector((state: RootState) =>
-    isAvalibleUndo(state.presentation),
+    isAvalibleUndo(state.presentation!),
   );
   const canRedo = useSelector((state: RootState) =>
-    isAvalibleRedo(state.presentation),
+    isAvalibleRedo(state.presentation!),
   );
 
   const name = useSelector(
-    (state: RootState) => state.presentation.present.name,
+    (state: RootState) => state.presentation!.present.name,
   );
   const slides = useSelector(
-    (state: RootState) => state.presentation.present.slides,
+    (state: RootState) => state.presentation!.present.slides,
   );
   const mainSlideIndex = useSelector(
-    (state: RootState) => state.presentation.present.mainSlide.index,
+    (state: RootState) => state.presentation!.present.mainSlide.index,
   );
 
   return (
@@ -99,29 +100,18 @@ function ToolBar() {
         Изменить фон
       </button>
       <p className={styles["name"]}>{name}</p>
-      <label className={styles.label}>
-        Изменить название презентации
-        <input
-          className={styles.input}
-          id="input"
-          defaultValue={name}
-          type="text"
-          name="PresentationName"
-        ></input>
-        <button
-          onClick={() =>
-            dispatch(
-              changeName({
-                name: (document.getElementById("input") as HTMLInputElement)
-                  .value,
-              }),
-            )
-          }
-        >
-          Подтвердить
-        </button>
-        <button onClick={() => logout(dispatch)}>Выйти</button>
-      </label>
+      <button
+        className={styles["button"]}
+        disabled={slides.length == 0}
+        onClick={() => {
+          if (slides.length != 0) navigate("/slideshow", { replace: true });
+        }}
+      >
+        Слайд-шоу
+      </button>
+      <button className={styles["button"]} onClick={() => logout(dispatch)}>
+        Выйти
+      </button>
     </div>
   );
 }

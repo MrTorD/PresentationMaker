@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import styles from "./SlideList.module.css";
-import SlideThumbnail from "./SlideThumbnail/SlideThumbnail.tsx";
+import SlideThumbnail from "./SlidePreview/SlidePreview.tsx";
 import type { startDragFunc } from "../WorkingArea/MainSlide/SlideObject/SlideObject.tsx";
 import { type onDragFunction } from "../../../stock/useDragAndDrop.ts";
 import { useSelector } from "react-redux";
@@ -17,13 +17,13 @@ function SlideList() {
   const margin = 20;
 
   const selection = useSelector(
-    (state: RootState) => state.presentation.present.selection,
+    (state: RootState) => state.presentation!.present.selection,
   );
   const slides = useSelector(
-    (state: RootState) => state.presentation.present.slides,
+    (state: RootState) => state.presentation!.present.slides,
   );
   const mainSlide = useSelector(
-    (state: RootState) => state.presentation.present.mainSlide,
+    (state: RootState) => state.presentation!.present.mainSlide,
   );
 
   const dispatch = useDispatch<AppDispatch>();
