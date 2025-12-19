@@ -20,7 +20,6 @@ export async function loadAndValidatePresentation(id: string) {
       rowId: id,
     });
     const presentation = JSON.parse(row.Presentation);
-    validatePresentation(presentation);
 
     if (validatePresentation(presentation)) {
       return presentation as Presentation;

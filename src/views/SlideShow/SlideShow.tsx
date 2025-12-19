@@ -26,7 +26,6 @@ function Slideshow() {
   useEffect(() => {
     const root = document.getElementById("root");
     const padding = root?.style.padding || "2rem";
-    console.log(root?.style.padding);
 
     if (root) root.style.padding = "0";
     document.documentElement.requestFullscreen();

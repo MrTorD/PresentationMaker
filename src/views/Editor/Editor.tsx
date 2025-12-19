@@ -21,14 +21,15 @@ function Editor() {
 
   const navigate = useNavigate();
 
-  const isLoaded = useSelector(
-    (state: RootState) => state.presentation !== null,
-  );
-
   const { id } = useParams();
 
+  const shouldLoad = useSelector(
+    (state: RootState) =>
+      state.presentation == null || id != state.presentation.present.id,
+  );
+
   useEffect(() => {
-    if (isLoaded) return;
+    if (!shouldLoad) return;
 
     const loadPresentation = async () => {
       if (id) {
@@ -50,7 +51,7 @@ function Editor() {
     };
 
     loadPresentation();
-  }, [dispatch, isLoaded, id]);
+  }, [dispatch, shouldLoad, id]);
 
   const name = useSelector(
     (state: RootState) => state.presentation?.present.name,
@@ -86,7 +87,7 @@ function Editor() {
         <button onClick={() => navigate("/")}>Вернуться на главную</button>
       </div>
     );
-  if (!error && !isLoaded) return <p>Загрузка...</p>;
+  if (!error && shouldLoad) return <p>Загрузка...</p>;
 
   return (
     <>

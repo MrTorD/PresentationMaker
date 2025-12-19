@@ -11,15 +11,7 @@ import {
   undo,
 } from "../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
-import { account } from "../../../../appwrite.ts";
-import { setUser } from "../../../common/store/userSlice.ts";
-import type { Dispatch } from "redux";
 import { useNavigate } from "react-router-dom";
-
-async function logout(dispatch: Dispatch) {
-  await account.deleteSessions();
-  dispatch(setUser({ user: null }));
-}
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
@@ -109,8 +101,8 @@ function ToolBar() {
       >
         Слайд-шоу
       </button>
-      <button className={styles["button"]} onClick={() => logout(dispatch)}>
-        Выйти
+      <button className={styles["button"]} onClick={() => navigate("/")}>
+        В меню
       </button>
     </div>
   );
