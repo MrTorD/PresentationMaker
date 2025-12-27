@@ -1,4 +1,3 @@
-import "./App.css";
 import { useEffect, useState } from "react";
 import { account } from "../../appwrite";
 import Editor from "../views/Editor/Editor";
@@ -7,11 +6,8 @@ import { useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "./store";
 import { useDispatch } from "react-redux";
 import { setUser } from "./store/userSlice";
-import { Route, Routes } from "react-router-dom";
-import {
-  AuthRequiredRoute,
-  PresentationRequiredRoute,
-} from "./routes/ProtectedRoutes";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AuthRequiredRoute, DataRequiredRoute } from "./routes/ProtectedRoutes";
 import MainPage from "../views/MainPage/MainPage";
 import Slideshow from "../views/SlideShow/SlideShow";
 
@@ -47,13 +43,19 @@ function App() {
 
       <Route element={<AuthRequiredRoute />}>
         <Route index element={<MainPage />} />
-        <Route path="/edit" element={<MainPage />} />
-        <Route path="/edit/:id" element={<Editor />} />
       </Route>
 
-      <Route element={<PresentationRequiredRoute />}>
-        <Route path="slideshow" element={<Slideshow />} />
+      <Route element={<DataRequiredRoute />}>
+        <Route path="/:id/slideshow" element={<Slideshow />} />
       </Route>
+
+      <Route element={<AuthRequiredRoute />}>
+        <Route element={<DataRequiredRoute />}>
+          <Route path="/:id/edit" element={<Editor />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

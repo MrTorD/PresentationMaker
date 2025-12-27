@@ -1,8 +1,14 @@
+.container {
+  padding: 2rem;
+  text-align: center;
+  width: 100%;
+}
+
 .main-container {
   display: flex;
   flex-direction: column;
   height: 90vh;
-  width: 95vw;
+  width: 90vw;
   align-items: center;
   justify-content: space-evenly;
 }
@@ -19,7 +25,7 @@
 
 .presentation {
   position: relative;
-  height: 300px; 
+  height: 300px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

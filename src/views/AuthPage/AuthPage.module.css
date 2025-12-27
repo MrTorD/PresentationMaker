@@ -1,3 +1,9 @@
+.container {
+  padding: 2rem;
+  text-align: center;
+  width: 100%;
+}
+
 .form {
   display: flex;
   position: absolute;

@@ -101,7 +101,7 @@ function MainPage() {
 
     return (
       <div
-        onClick={() => navigate(`/edit/${p.id}`)}
+        onClick={() => navigate(`/${p.id}/edit`)}
         className={styles["presentation"]}
         key={p.id}
       >
@@ -130,19 +130,21 @@ function MainPage() {
           backgroundPosition: "center",
         }}
       ></div>
-      <div className={styles["presentation-info"]} style={{height: "80px"}}>
+      <div className={styles["presentation-info"]} style={{ height: "80px" }}>
         <p className={styles["name"]}>Новая презентация</p>
       </div>
     </div>,
   );
 
   return (
-    <div className={styles["main-container"]}>
-      <h2 className={styles["header"]}>Добро пожаловать, {user?.name}</h2>
-      <div className={styles["presentations"]}>{presentations}</div>
-      <button className={styles["logout"]} onClick={() => logout(dispatch)}>
-        Выйти
-      </button>
+    <div className={styles["container"]}>
+      <div className={styles["main-container"]}>
+        <h2 className={styles["header"]}>Добро пожаловать, {user?.name}</h2>
+        <div className={styles["presentations"]}>{presentations}</div>
+        <button className={styles["logout"]} onClick={() => logout(dispatch)}>
+          Выйти
+        </button>
+      </div>
     </div>
   );
 }

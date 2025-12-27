@@ -3,7 +3,6 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-// import initialPresentation from "./initialPresentation";
 import type { Presentation } from "../../stock/types";
 import type { AppDispatch } from ".";
 import { loadAndValidatePresentation } from "./presentationLoader";
@@ -46,25 +45,8 @@ export type PresentationState = {
   future: ActionInfo[];
 } | null;
 
-// const notNullableReducer = <T>(
-//   reducer: (
-//     state: NonNullable<PresentationState>,
-//     action: PayloadAction<T>,
-//   ) => void,
-// ) => {
-//   return (state: PresentationState, action: PayloadAction<T>) => {
-//     if (state);
-//       return reducer(state, action);
-//   };
-// };
-
 const presentationSlice = createSlice({
   name: "Presentation",
-  // initialState: {
-  //   past: [] as ActionInfo[],
-  //   present: initialPresentation,
-  //   future: [] as ActionInfo[],
-  // },
   initialState: null as PresentationState,
   reducers: {
     undo: undoReducer,

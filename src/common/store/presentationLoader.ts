@@ -5,7 +5,7 @@ import {
   type AppwriteTableRow,
 } from "../../../appwrite";
 import type { Presentation } from "../../stock/types";
-import presentationSchema from "./presentationSchema.json";
+import presentationSchema from "./presentationSchema1.json";
 import Ajv from "ajv";
 
 const ajv = new Ajv();
@@ -19,6 +19,7 @@ export async function loadAndValidatePresentation(id: string) {
       tableId: VITE_APPWRITE_TABLE_ID,
       rowId: id,
     });
+    console.log(row)
     const presentation = JSON.parse(row.Presentation);
 
     if (validatePresentation(presentation)) {

@@ -8,7 +8,7 @@ export function editTextReducer(
   action: PayloadAction<{
     slideId: string;
     objId: string;
-    newText: string;
+    newContent: any; //temp
   }>,
 ) {
   if (state === null) return;
@@ -26,7 +26,7 @@ export function editTextReducer(
     );
     slideObjects[slideObjects.indexOf(o)] = {
       ...(o as TextField),
-      text: action.payload.newText,
+      content: action.payload.newContent,
     };
   }
 }

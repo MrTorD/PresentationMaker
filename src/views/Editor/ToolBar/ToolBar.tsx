@@ -24,6 +24,7 @@ function ToolBar() {
     isAvalibleRedo(state.presentation!),
   );
 
+  const id = useSelector((state: RootState) => state.presentation?.present.id);
   const name = useSelector(
     (state: RootState) => state.presentation!.present.name,
   );
@@ -96,7 +97,10 @@ function ToolBar() {
         className={styles["button"]}
         disabled={slides.length == 0}
         onClick={() => {
-          if (slides.length != 0) navigate("/slideshow", { replace: true });
+          if (slides.length != 0) {
+            document.documentElement.requestFullscreen();
+            navigate(`/${id}/slideshow`, { replace: true });
+          }
         }}
       >
         Слайд-шоу

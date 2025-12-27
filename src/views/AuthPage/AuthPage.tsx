@@ -42,56 +42,58 @@ function AuthPage() {
   };
 
   return (
-    <div className={styles["form"]}>
-      <h2>{isRegisterMode ? "Регистрация" : "Вход"}</h2>
-      <form onSubmit={handleAuthSubmit}>
-        {isRegisterMode && (
+    <div className={styles["container"]}>
+      <div className={styles["form"]}>
+        <h2>{isRegisterMode ? "Регистрация" : "Вход"}</h2>
+        <form onSubmit={handleAuthSubmit}>
+          {isRegisterMode && (
+            <div>
+              <input
+                className={styles["input"]}
+                type="text"
+                value={name}
+                placeholder={name === "" ? "Имя" : name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+          )}
           <div>
             <input
               className={styles["input"]}
-              type="text"
-              value={name}
-              placeholder={name === "" ? "Имя" : name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              value={email}
+              placeholder={email === "" ? "Почта" : email}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
-        )}
-        <div>
-          <input
-            className={styles["input"]}
-            type="email"
-            value={email}
-            placeholder={email === "" ? "Почта" : email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <input
-            className={styles["input"]}
-            type="password"
-            value={password}
-            placeholder={password === "" ? "Пароль" : password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        <button type="submit" className={styles["button"]}>
-          {isRegisterMode ? "Зарегистрироваться" : "Войти"}
+          <div>
+            <input
+              className={styles["input"]}
+              type="password"
+              value={password}
+              placeholder={password === "" ? "Пароль" : password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className={styles["button"]}>
+            {isRegisterMode ? "Зарегистрироваться" : "Войти"}
+          </button>
+        </form>
+
+        {error && <p className="error">{error}</p>}
+
+        <button
+          onClick={() => setIsRegisterMode(!isRegisterMode)}
+          className={styles["switch-mode"]}
+        >
+          {isRegisterMode
+            ? "Уже есть аккаунт? Войти"
+            : "Нет аккаунта? Зарегистрироваться"}
         </button>
-      </form>
-
-      {error && <p className="error">{error}</p>}
-
-      <button
-        onClick={() => setIsRegisterMode(!isRegisterMode)}
-        className={styles["switch-mode"]}
-      >
-        {isRegisterMode
-          ? "Уже есть аккаунт? Войти"
-          : "Нет аккаунта? Зарегистрироваться"}
-      </button>
+      </div>
     </div>
   );
 }

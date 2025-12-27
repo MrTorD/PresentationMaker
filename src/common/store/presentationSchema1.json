@@ -1,0 +1,247 @@
+{
+  "$ref": "#/definitions/Presentation",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Color": {
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "type": {
+          "const": "color",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "src"
+      ],
+      "type": "object"
+    },
+    "ImageField": {
+      "additionalProperties": false,
+      "properties": {
+        "h": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "type": "string"
+        },
+        "w": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "h",
+        "id",
+        "src",
+        "type",
+        "w",
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "Picture": {
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "type": {
+          "const": "picture",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "src"
+      ],
+      "type": "object"
+    },
+    "Presentation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "mainSlide": {
+          "additionalProperties": false,
+          "properties": {
+            "height": {
+              "type": "number"
+            },
+            "index": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "index",
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/definitions/Selection"
+        },
+        "slides": {
+          "items": {
+            "$ref": "#/definitions/Slide"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "id",
+        "slides",
+        "mainSlide",
+        "selection"
+      ],
+      "type": "object"
+    },
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "objsInfo": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "objId": {
+                "type": "string"
+              },
+              "slideId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "objId",
+              "slideId"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "slidesId": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "slidesId",
+        "objsInfo"
+      ],
+      "type": "object"
+    },
+    "Slide": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Picture"
+            },
+            {
+              "$ref": "#/definitions/Color"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "slideObjects": {
+          "items": {
+            "$ref": "#/definitions/SlideObject"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "slideObjects",
+        "background"
+      ],
+      "type": "object"
+    },
+    "SlideObject": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TextField"
+        },
+        {
+          "$ref": "#/definitions/ImageField"
+        }
+      ]
+    },
+    "TextField": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {},
+        "font": {
+          "type": "string"
+        },
+        "h": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "type": {
+          "const": "text",
+          "type": "string"
+        },
+        "w": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "content",
+        "font",
+        "h",
+        "id",
+        "size",
+        "text",
+        "type",
+        "w",
+        "x",
+        "y"
+      ],
+      "type": "object"
+    }
+  }
+}

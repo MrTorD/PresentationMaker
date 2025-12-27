@@ -43,6 +43,7 @@ export type TextField = BaseObject & {
   text: string;
   font: string;
   size: number;
+  content: any
   type: "text";
 };
 

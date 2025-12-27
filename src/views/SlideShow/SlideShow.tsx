@@ -24,20 +24,14 @@ function Slideshow() {
   );
 
   useEffect(() => {
-    const root = document.getElementById("root");
-    const padding = root?.style.padding || "2rem";
-
-    if (root) root.style.padding = "0";
-    document.documentElement.requestFullscreen();
     const handleFullscreen = () => {
       if (!document.fullscreenElement)
-        navigate(`/edit/${id}`, { replace: true });
+        navigate(`/${id}/edit`, { replace: true });
     };
 
     document.addEventListener("fullscreenchange", handleFullscreen);
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreen);
-      root!.style.padding = padding;
     };
   }, [id, navigate]);
 
@@ -47,7 +41,7 @@ function Slideshow() {
         case "ArrowRight":
           if (index + 1 == slidesCount) {
             document.exitFullscreen();
-            navigate(`/edit/${id}`, { replace: true });
+            navigate(`/${id}/edit`, { replace: true });
           } else setIndex(index + 1);
           break;
         case "ArrowLeft":
@@ -58,7 +52,7 @@ function Slideshow() {
     const handleClick = (e: MouseEvent) => {
       if (e.button === 0 && index + 1 == slidesCount) {
         document.exitFullscreen();
-        navigate(`/edit/${id}`, { replace: true });
+        navigate(`/${id}/edit`, { replace: true });
       } else setIndex(index + 1);
     };
     document.addEventListener("mousedown", handleClick);

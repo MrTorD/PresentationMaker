@@ -14,6 +14,7 @@ import type {
 import { addObjectToSelection } from "../../../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
 import type { ImageField, TextField } from "../../../../../stock/types.ts";
+import TextObject from "./TextObject/TextObject.tsx";
 
 type SlideObjectProps = {
   id: string;
@@ -126,20 +127,25 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
         }}
       >
         {o.type === "text" && (
-          <button
-            className={styles["slide-object-content"]}
-            style={{
-              ...defaultStyle,
-              font: o.font,
-              fontSize: o.size,
-              width: size.w < 0 ? -size.w : size.w,
-              height: size.h < 0 ? -size.h : size.h,
-              left: size.w < 0 ? size.x + size.w : size.x,
-              top: size.h < 0 ? size.y + size.h : size.y,
-            }}
-          >
-            {o.text}
-          </button>
+          <>
+            <div className={"hello"} style={defaultStyle}>
+              <TextObject slideId={slide.id} object={o} size={size}></TextObject>
+            </div>
+            {/* <button
+              className={styles["slide-object-content"]}
+              style={{
+                ...defaultStyle,
+                font: o.font,
+                fontSize: o.size,
+                width: size.w < 0 ? -size.w : size.w,
+                height: size.h < 0 ? -size.h : size.h,
+                left: size.w < 0 ? size.x + size.w : size.x,
+                top: size.h < 0 ? size.y + size.h : size.y,
+              }}
+            >
+              {o.text}
+            </button> */}
+          </>
         )}
         {o.type === "image" && (
           <img

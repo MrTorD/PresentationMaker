@@ -13,6 +13,9 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.10.1",
+    "@tiptap/pm": "^3.14.0",
+    "@tiptap/react": "^3.14.0",
+    "@tiptap/starter-kit": "^3.14.0",
     "ajv": "^8.17.1",
     "appwrite": "^21.4.0",
     "react": "^19.1.1",
