@@ -40,7 +40,6 @@ function Slideshow() {
       switch (e.key) {
         case "ArrowRight":
           if (index + 1 == slidesCount) {
-            document.exitFullscreen();
             navigate(`/${id}/edit`, { replace: true });
           } else setIndex(index + 1);
           break;
