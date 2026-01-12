@@ -35,8 +35,6 @@ function ObjectThumbnail(props: ObjectThumbnailProps) {
             className={styles["thumbnail-content"]}
             style={{
               ...defaultStyle,
-              font: o.font,
-              fontSize: o.size * scale,
             }}
           >
             {o.text}

@@ -6,9 +6,17 @@ import { useDispatch } from "react-redux";
 import { type AppDispatch } from "../../../../../../common/store";
 import { editText } from "../../../../../../common/store/presentationSlice";
 import type { TextField } from "../../../../../../stock/types";
+import FontFamily from "@tiptap/extension-text-style/font-family";
+import { TextStyle } from "@tiptap/extension-text-style";
+import { useTextEditor } from "../../../../../../contexts/TextEditorContext";
+import FontSize from "@tiptap/extension-text-style/font-size";
+import { SelectionHighlight } from "../../../../../../stock/selectionTipTapExtension";
+import { useEffect, useMemo } from "react";
+import { type JSONContent } from "@tiptap/react";
+import debounce from "../../../../../../stock/debounce";
 
 type TextObjectProps = {
-  slideId: string,
+  slideId: string;
   object: TextField;
   size: Size;
 };
@@ -19,6 +27,15 @@ function TextObject(props: TextObjectProps) {
   const size = props.size;
 
   const dispatch = useDispatch<AppDispatch>();
+  const { setActiveText } = useTextEditor();
+
+  const debouncedSave = useMemo(
+    () =>
+      debounce((content: JSONContent) => {
+        dispatch(editText({ slideId: sId, objId: o.id, newContent: content }));
+      }, 1000),
+    [dispatch, sId, o.id],
+  );
 
   const style: React.CSSProperties = {
     width: size.w < 0 ? -size.w : size.w,
@@ -38,12 +55,22 @@ function TextObject(props: TextObjectProps) {
       StarterKit.configure({
         undoRedo: false,
       }),
+      FontFamily,
+      TextStyle,
+      FontSize,
+      SelectionHighlight,
     ],
-    onUpdate: ({ editor }) => {
-      const temp = editor.getJSON();
-      console.log(temp);
-      dispatch(editText({slideId: sId, objId: o.id, newContent: temp}));
+    onCreate: ({ editor }) => {
+      editor.flushSave = debouncedSave.flush;
     },
+    onFocus: ({ editor }) => {
+      setActiveText(editor);
+    },
+    onUpdate: ({ editor }) => {
+      const newContent: JSONContent = editor.getJSON();
+      debouncedSave(newContent);
+    },
+    onDestroy: () => setActiveText(null),
     content: o.content,
     editorProps: {
       attributes: {
@@ -51,6 +78,23 @@ function TextObject(props: TextObjectProps) {
       },
     },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+
+    const editorJson = editor.getJSON();
+
+    if (JSON.stringify(o.content) !== JSON.stringify(editorJson)) {
+      editor.commands.setContent(o.content, { emitUpdate: false });
+    }
+  }, [o.content, editor]);
+
+  useEffect(() => {
+    return () => {
+      debouncedSave.flush();
+    };
+  }, [debouncedSave]);
+
   return (
     <div style={style} className={styles["wrap-temp"]}>
       <EditorContent editor={editor} />

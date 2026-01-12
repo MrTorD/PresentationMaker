@@ -9,7 +9,7 @@ import { useSelector } from "react-redux";
 import { type AppDispatch, type RootState } from "../../common/store";
 import { useEffect, useState } from "react";
 import type { Dispatch } from "redux";
-import presentationSchema from "../../common/store/presentationSchema1.json";
+import presentationSchema from "../../common/store/presentationSchema.json";
 import Ajv from "ajv";
 import type { Presentation } from "../../stock/types";
 import styles from "./MainPage.module.css";

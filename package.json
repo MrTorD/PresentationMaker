@@ -6,13 +6,18 @@
   "scripts": {
     "lint-check": "eslint . && npx prettier . --check && npx stylelint \"**/*.css\"",
     "lint-fix": "npx prettier . --write && npx stylelint \"**/*.css\" --fix",
+    "gen-schema": "npx ts-json-schema-generator --tsconfig tsconfig.schema.json --path \"src/stock/types.ts\" --type \"Presentation\" --out presenationSchema.json",
+    "gen-schema-alt": "npx ts-json-schema-generator --path ./src/stock/types.ts --type Presentation --tsconfig ./tsconfig.schema.json | Out-File -FilePath src/common/store/presentationSchema.json -Encoding UTF8",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@reduxjs/toolkit": "^2.10.1",
+    "@tiptap/extension-font-family": "^3.15.3",
+    "@tiptap/extension-text-style": "^3.15.3",
     "@tiptap/pm": "^3.14.0",
     "@tiptap/react": "^3.14.0",
     "@tiptap/starter-kit": "^3.14.0",

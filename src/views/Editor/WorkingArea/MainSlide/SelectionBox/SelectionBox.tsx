@@ -83,6 +83,7 @@ const SelectionBox = forwardRef<SelectionBoxDrag | null, SelectionBoxProps>(
             objIds: selectedIds,
           }),
         );
+        (document.activeElement as HTMLElement)?.blur();
       },
     });
 

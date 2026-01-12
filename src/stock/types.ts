@@ -1,3 +1,5 @@
+import type { JSONContent } from "@tiptap/react";
+
 export type Presentation = {
   name: string;
   id: string;
@@ -40,10 +42,7 @@ export type ImageField = BaseObject & {
 };
 
 export type TextField = BaseObject & {
-  text: string;
-  font: string;
-  size: number;
-  content: any
+  content: JSONContent;
   type: "text";
 };
 

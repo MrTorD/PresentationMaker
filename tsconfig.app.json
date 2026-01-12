@@ -23,5 +23,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "src/**/*.d.ts", "./vite-env.d.ts"]
+  "include": ["src", "src/**/*.d.ts", "./vite-env.d.ts", "tiptap-env.d.ts"]
 }

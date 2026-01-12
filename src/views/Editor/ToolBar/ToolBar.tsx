@@ -12,10 +12,15 @@ import {
 } from "../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { useTextEditor } from "../../../contexts/TextEditorContext.ts";
+import TextEditorMenu from "./TextEditorMenu/TextEditorMenu.tsx";
+import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
+
+  const { activeText } = useTextEditor();
 
   const canUndo = useSelector((state: RootState) =>
     isAvalibleUndo(state.presentation!),
@@ -42,7 +47,11 @@ function ToolBar() {
         disabled={!canUndo}
         onClick={() => dispatch(undo())}
       >
-        Назад
+        <ArrowLeftIcon
+          size={16}
+          color={canUndo ? "white" : "gray"}
+          weight="bold"
+        ></ArrowLeftIcon>
       </button>
 
       <button
@@ -50,7 +59,11 @@ function ToolBar() {
         disabled={!canRedo}
         onClick={() => dispatch(redo())}
       >
-        Вперёд
+        <ArrowRightIcon
+          size={16}
+          color={canRedo ? "white" : "gray"}
+          weight="bold"
+        ></ArrowRightIcon>
       </button>
 
       <button
@@ -92,6 +105,9 @@ function ToolBar() {
       >
         Изменить фон
       </button>
+
+      <TextEditorMenu text={activeText}></TextEditorMenu>
+
       <p className={styles["name"]}>{name}</p>
       <button
         className={styles["button"]}

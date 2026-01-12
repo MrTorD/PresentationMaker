@@ -1,0 +1,45 @@
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.button {
+  margin: auto 5px;
+}
+
+.input {
+  appearance: none;
+  min-height: 36px;
+  width: 48px;
+  background-color: transparent;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 3px;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 0 4px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.list {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+  background-color: #1a1a1a;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1;
+  padding: 4px 0;
+}
+
+.list-item {
+  cursor: pointer;
+}
+
+.list-item:hover {
+  background-color: rgb(49 49 49);
+}

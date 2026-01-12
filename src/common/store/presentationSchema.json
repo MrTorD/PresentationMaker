@@ -1,4 +1,4 @@
-{
+﻿{
   "$ref": "#/definitions/Presentation",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
@@ -13,7 +13,10 @@
           "type": "string"
         }
       },
-      "required": ["type", "src"],
+      "required": [
+        "type",
+        "src"
+      ],
       "type": "object"
     },
     "ImageField": {
@@ -42,7 +45,15 @@
           "type": "number"
         }
       },
-      "required": ["h", "id", "src", "type", "w", "x", "y"],
+      "required": [
+        "h",
+        "id",
+        "src",
+        "type",
+        "w",
+        "x",
+        "y"
+      ],
       "type": "object"
     },
     "Picture": {
@@ -56,7 +67,10 @@
           "type": "string"
         }
       },
-      "required": ["type", "src"],
+      "required": [
+        "type",
+        "src"
+      ],
       "type": "object"
     },
     "Presentation": {
@@ -78,7 +92,11 @@
               "type": "number"
             }
           },
-          "required": ["index", "width", "height"],
+          "required": [
+            "index",
+            "width",
+            "height"
+          ],
           "type": "object"
         },
         "name": {
@@ -94,7 +112,13 @@
           "type": "array"
         }
       },
-      "required": ["name", "id", "slides", "mainSlide", "selection"],
+      "required": [
+        "name",
+        "id",
+        "slides",
+        "mainSlide",
+        "selection"
+      ],
       "type": "object"
     },
     "Selection": {
@@ -111,7 +135,10 @@
                 "type": "string"
               }
             },
-            "required": ["objId", "slideId"],
+            "required": [
+              "objId",
+              "slideId"
+            ],
             "type": "object"
           },
           "type": "array"
@@ -123,7 +150,10 @@
           "type": "array"
         }
       },
-      "required": ["slidesId", "objsInfo"],
+      "required": [
+        "slidesId",
+        "objsInfo"
+      ],
       "type": "object"
     },
     "Slide": {
@@ -149,7 +179,11 @@
           "type": "array"
         }
       },
-      "required": ["id", "slideObjects", "background"],
+      "required": [
+        "id",
+        "slideObjects",
+        "background"
+      ],
       "type": "object"
     },
     "SlideObject": {
@@ -165,19 +199,55 @@
     "TextField": {
       "additionalProperties": false,
       "properties": {
-        "font": {
-          "type": "string"
+        "content": {
+          "description": "A Tiptap JSON node or document. Tiptap JSON is the standard format for storing and manipulating Tiptap content. It is equivalent to the JSON representation of a Prosemirror node.\n\nTiptap JSON documents are trees of nodes. The root node is usually of type `doc`. Nodes can have other nodes as children. Nodes can also have marks and attributes. Text nodes (nodes with type `text`) have a `text` property and no children.",
+          "properties": {
+            "attrs": {
+              "description": "The attributes of the node. Attributes can have any JSON-serializable value.",
+              "type": "object"
+            },
+            "content": {
+              "description": "The children of the node. A node can have other nodes as children.",
+              "items": {
+                "$ref": "#/definitions/alias-1840010186-44935-46745-1840010186-0-176577606043841"
+              },
+              "type": "array"
+            },
+            "marks": {
+              "description": "A list of marks of the node. Inline nodes can have marks.",
+              "items": {
+                "properties": {
+                  "attrs": {
+                    "description": "The attributes of the mark. Attributes can have any JSON-serializable value.",
+                    "type": "object"
+                  },
+                  "type": {
+                    "description": "The type of the mark",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "text": {
+              "description": "The text content of the node. This property is only present on text nodes (i.e. nodes with `type: 'text'`).\n\nText nodes cannot have children, but they can have marks.",
+              "type": "string"
+            },
+            "type": {
+              "description": "The type of the node",
+              "type": "string"
+            }
+          },
+          "type": "object"
         },
         "h": {
           "type": "number"
         },
         "id": {
-          "type": "string"
-        },
-        "size": {
-          "type": "number"
-        },
-        "text": {
           "type": "string"
         },
         "type": {
@@ -194,8 +264,62 @@
           "type": "number"
         }
       },
-      "required": ["font", "h", "id", "size", "text", "type", "w", "x", "y"],
+      "required": [
+        "content",
+        "h",
+        "id",
+        "type",
+        "w",
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "alias-1840010186-44935-46745-1840010186-0-176577606043841": {
+      "description": "A Tiptap JSON node or document. Tiptap JSON is the standard format for storing and manipulating Tiptap content. It is equivalent to the JSON representation of a Prosemirror node.\n\nTiptap JSON documents are trees of nodes. The root node is usually of type `doc`. Nodes can have other nodes as children. Nodes can also have marks and attributes. Text nodes (nodes with type `text`) have a `text` property and no children.",
+      "properties": {
+        "attrs": {
+          "description": "The attributes of the node. Attributes can have any JSON-serializable value.",
+          "type": "object"
+        },
+        "content": {
+          "description": "The children of the node. A node can have other nodes as children.",
+          "items": {
+            "$ref": "#/definitions/alias-1840010186-44935-46745-1840010186-0-176577606043841"
+          },
+          "type": "array"
+        },
+        "marks": {
+          "description": "A list of marks of the node. Inline nodes can have marks.",
+          "items": {
+            "properties": {
+              "attrs": {
+                "description": "The attributes of the mark. Attributes can have any JSON-serializable value.",
+                "type": "object"
+              },
+              "type": {
+                "description": "The type of the mark",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "text": {
+          "description": "The text content of the node. This property is only present on text nodes (i.e. nodes with `type: 'text'`).\n\nText nodes cannot have children, but they can have marks.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The type of the node",
+          "type": "string"
+        }
+      },
       "type": "object"
     }
   }
 }
+

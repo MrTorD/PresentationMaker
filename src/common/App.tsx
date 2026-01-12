@@ -10,6 +10,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthRequiredRoute, DataRequiredRoute } from "./routes/ProtectedRoutes";
 import MainPage from "../views/MainPage/MainPage";
 import Slideshow from "../views/SlideShow/SlideShow";
+import TextEditorProvider from "../contexts/TextEditorProvider";
 
 function App() {
   const dispatch = useDispatch<AppDispatch>();
@@ -51,7 +52,14 @@ function App() {
 
       <Route element={<AuthRequiredRoute />}>
         <Route element={<DataRequiredRoute />}>
-          <Route path="/:id/edit" element={<Editor />} />
+          <Route
+            path="/:id/edit"
+            element={
+              <TextEditorProvider>
+                <Editor />
+              </TextEditorProvider>
+            }
+          />
         </Route>
       </Route>
 
