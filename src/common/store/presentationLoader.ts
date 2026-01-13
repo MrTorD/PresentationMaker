@@ -19,11 +19,8 @@ export async function loadAndValidatePresentation(id: string) {
       tableId: VITE_APPWRITE_TABLE_ID,
       rowId: id,
     });
-    console.log(row);
     const presentation = JSON.parse(row.Presentation);
 
-    const temp = validatePresentation(presentation);
-    console.log(temp);
     if (validatePresentation(presentation)) {
       return presentation as Presentation;
     }

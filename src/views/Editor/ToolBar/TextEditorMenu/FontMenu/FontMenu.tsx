@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTextEditor } from "../../../../../contexts/TextEditorContext";
 import styles from "./FontMenu.module.css";
+import TextStyleButtons from "./StyleButtons/TextStyleButtons";
+import { useEditorState } from "@tiptap/react";
 
 function FontMenu() {
   const { activeText } = useTextEditor();
@@ -17,7 +19,11 @@ function FontMenu() {
     "Courier New",
   ];
 
-  const curFont = activeText?.getAttributes("textStyle").fontFamily || "Arial";
+  const font = useEditorState({
+    editor: activeText,
+    selector: (ctx) =>
+      ctx.editor?.getAttributes("textStyle").fontFamily || "Arial",
+  });
 
   const setFont = (font: string) => {
     activeText?.chain().focus().setFontFamily(font).run();
@@ -26,19 +32,20 @@ function FontMenu() {
   };
 
   useEffect(() => {
-    if (activeText) setInputValue(curFont);
-  }, [activeText, curFont]);
+    if (activeText) setInputValue(font);
+  }, [activeText, font]);
 
   const filteredFonts = fonts.filter((font) =>
     font.toLowerCase().includes(inputValue.toLowerCase()),
   );
 
-  const fontsToDisplay = inputValue !== curFont ? filteredFonts : fonts;
+  const fontsToDisplay = inputValue !== font ? filteredFonts : fonts;
 
   if (!activeText) return null;
 
   return (
     <div className={styles["container"]}>
+      <TextStyleButtons editor={activeText} />
       <div>
         <input
           className={styles["input"]}

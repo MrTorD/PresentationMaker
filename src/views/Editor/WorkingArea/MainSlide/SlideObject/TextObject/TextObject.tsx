@@ -3,17 +3,20 @@ import StarterKit from "@tiptap/starter-kit";
 import type { Size } from "../../../../../../stock/useDragAndDrop";
 import styles from "./TextObject.module.css";
 import { useDispatch } from "react-redux";
-import { type AppDispatch } from "../../../../../../common/store";
+import {
+  type AppDispatch,
+  type RootState,
+} from "../../../../../../common/store";
 import { editText } from "../../../../../../common/store/presentationSlice";
 import type { TextField } from "../../../../../../stock/types";
 import FontFamily from "@tiptap/extension-text-style/font-family";
-import { TextStyle } from "@tiptap/extension-text-style";
+import { Color, TextStyle } from "@tiptap/extension-text-style";
 import { useTextEditor } from "../../../../../../contexts/TextEditorContext";
 import FontSize from "@tiptap/extension-text-style/font-size";
-import { SelectionHighlight } from "../../../../../../stock/selectionTipTapExtension";
 import { useEffect, useMemo } from "react";
 import { type JSONContent } from "@tiptap/react";
 import debounce from "../../../../../../stock/debounce";
+import { useSelector } from "react-redux";
 
 type TextObjectProps = {
   slideId: string;
@@ -27,7 +30,12 @@ function TextObject(props: TextObjectProps) {
   const size = props.size;
 
   const dispatch = useDispatch<AppDispatch>();
-  const { setActiveText } = useTextEditor();
+  const { activeText, setActiveText } = useTextEditor();
+
+  const selectedObjs = useSelector(
+    (state: RootState) => state.presentation?.present.selection.objsInfo,
+  );
+  const isSelected = selectedObjs?.some((obj) => obj.objId === o.id);
 
   const debouncedSave = useMemo(
     () =>
@@ -38,16 +46,9 @@ function TextObject(props: TextObjectProps) {
   );
 
   const style: React.CSSProperties = {
-    width: size.w < 0 ? -size.w : size.w,
-    height: size.h < 0 ? -size.h : size.h,
-    transform:
-      size.w < 0 && size.h < 0
-        ? "scale(-1)"
-        : size.w < 0
-          ? "scale(-1, 1)"
-          : size.h < 0
-            ? "scale(1, -1)"
-            : "scale(1)",
+    width: Math.abs(size.w),
+    height: Math.abs(size.h),
+    transform: `scale(${size.w < 0 ? -1 : 1}, ${size.h < 0 ? -1 : 1})`,
   };
 
   const editor = useEditor({
@@ -58,7 +59,7 @@ function TextObject(props: TextObjectProps) {
       FontFamily,
       TextStyle,
       FontSize,
-      SelectionHighlight,
+      Color,
     ],
     onCreate: ({ editor }) => {
       editor.flushSave = debouncedSave.flush;
@@ -78,6 +79,15 @@ function TextObject(props: TextObjectProps) {
       },
     },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+
+    if (!isSelected) {
+      if (editor.isFocused) editor.commands.blur();
+      if (activeText === editor) setActiveText(null);
+    }
+  }, [isSelected, editor, activeText, setActiveText]);
 
   useEffect(() => {
     if (!editor) return;

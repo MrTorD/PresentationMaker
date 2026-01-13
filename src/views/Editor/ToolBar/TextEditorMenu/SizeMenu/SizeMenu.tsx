@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTextEditor } from "../../../../../contexts/TextEditorContext";
 import styles from "./SizeMenu.module.css";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
+import { useEditorState } from "@tiptap/react";
 
 function SizeMenu() {
   const { activeText } = useTextEditor();
@@ -10,26 +11,24 @@ function SizeMenu() {
 
   const sizes = [4, 8, 9, 12, 16, 32, 64, 96];
 
-  const attributes = activeText?.getAttributes("textStyle");
-  const curSize = parseInt(attributes?.fontSize) || 12;
-
   const setSize = (size: number) => {
+    if (isNaN(size)) return;
+    if (size < 4) size = 4;
+    if (size > 200) size = 200;
     activeText?.chain().focus().setFontSize(`${size}px`).run();
     setInputValue(`${size}`);
     if (activeText?.flushSave) activeText.flushSave();
   };
 
-  const changeSize = (delta: number) => {
-    const newSize = `${curSize + delta}px`;
-    activeText?.chain().setFontSize(newSize).focus().run();
-  };
+  const size = useEditorState({
+    editor: activeText,
+    selector: (ctx) =>
+      ctx.editor?.getAttributes("textStyle").fontSize || "16px",
+  });
 
   useEffect(() => {
-    if (activeText) {
-      const size = activeText.getAttributes("textStyle").fontSize || "16px";
-      setInputValue(size.replace("px", ""));
-    }
-  }, [activeText, activeText?.state.selection]);
+    if (activeText) setInputValue(size.replace("px", ""));
+  }, [activeText, size]);
 
   if (!activeText) return null;
   return (
@@ -38,7 +37,8 @@ function SizeMenu() {
         className={styles["button"]}
         onClick={(e) => {
           e.preventDefault();
-          changeSize(-2);
+          const size = parseInt(activeText.getAttributes("textStyle").fontSize);
+          setSize(size - 2);
         }}
       >
         <MinusIcon size={16} color="#fff" weight="bold"></MinusIcon>
@@ -86,7 +86,8 @@ function SizeMenu() {
         className={styles["button"]}
         onClick={(e) => {
           e.preventDefault();
-          changeSize(+2);
+          const size = parseInt(activeText.getAttributes("textStyle").fontSize);
+          setSize(size + 2);
         }}
       >
         <PlusIcon size={16} color="#fff" weight="bold"></PlusIcon>

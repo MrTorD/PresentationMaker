@@ -1,5 +1,6 @@
 import type { ImageField, TextField } from "../../../../../stock/types";
 import styles from "./ObjectThumbnail.module.css";
+import TextThumbnail from "./TextThumbnail/TextThumbnail";
 
 type ObjectThumbnailProps = {
   object: ImageField | TextField;
@@ -11,34 +12,26 @@ function ObjectThumbnail(props: ObjectThumbnailProps) {
   const scale = props.scale;
 
   const size = { x: o.x, y: o.y, w: o.w, h: o.h };
-  const defaultStyle = {
-    left: `${size.x * scale}px`,
-    top: `${size.y * scale}px`,
-    width: `${size.w * scale}px`,
-    height: `${size.h * scale}px`,
+
+  const containerStyle: React.CSSProperties = {
+    left: (size.w < 0 ? size.x + size.w : size.x) * scale,
+    top: (size.h < 0 ? size.y + size.h : size.y) * scale,
+    width: Math.abs(size.w) * scale,
+    height: Math.abs(size.h) * scale,
   };
 
+  const directionX = size.w < 0 ? -1 : 1;
+  const directionY = size.h < 0 ? -1 : 1;
   return (
     <>
       <div
         tabIndex={0}
         draggable={false}
         className={styles["object-thumbnail"]}
-        style={{
-          ...defaultStyle,
-          left: (size.w < 0 ? size.x + size.w : size.x) * scale,
-          top: (size.h < 0 ? size.y + size.h : size.y) * scale,
-        }}
+        style={containerStyle}
       >
         {o.type === "text" && (
-          <button
-            className={styles["thumbnail-content"]}
-            style={{
-              ...defaultStyle,
-            }}
-          >
-            {o.text}
-          </button>
+          <TextThumbnail content={o.content} size={size} scale={scale} />
         )}
         {o.type === "image" && (
           <img
@@ -47,17 +40,9 @@ function ObjectThumbnail(props: ObjectThumbnailProps) {
             draggable={false}
             className={styles["thumbnail-content"]}
             style={{
-              ...defaultStyle,
-              width: (size.w < 0 ? -size.w : size.w) * scale,
-              height: (size.h < 0 ? -size.h : size.h) * scale,
-              transform:
-                size.w < 0 && size.h < 0
-                  ? "scale(-1)"
-                  : size.w < 0
-                    ? "scale(-1, 1)"
-                    : size.h < 0
-                      ? "scale(1, -1)"
-                      : "scale(1)",
+              width: "100%",
+              height: "100%",
+              transform: `scale(${directionX}, ${directionY})`,
             }}
           ></img>
         )}

@@ -91,12 +91,12 @@ export function handleUndoRedoHotkeys(
   canRedo: boolean,
   dispatch: AppDispatch,
 ) {
-  if (e.ctrlKey && e.key === "z") {
+  if (e.ctrlKey && (e.key === "z" || e.key === "я")) {
     e.preventDefault();
     if (canUndo) dispatch(undo());
   }
 
-  if (e.ctrlKey && e.key === "y") {
+  if (e.ctrlKey && (e.key === "y" || e.key === "н")) {
     e.preventDefault();
     if (canRedo) dispatch(redo());
   }

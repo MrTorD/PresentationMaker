@@ -1,0 +1,36 @@
+.format-buttons {
+  display: flex;
+  gap: 4px;
+  margin-right: 8px;
+}
+
+.format-button {
+  /* width: 32px; */
+
+  /* height: 32px; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.active-button {
+  color: #646cff;
+  border-color: #646cff;
+  transform: translateY(1px);
+}
+
+.active-button::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background-color: #646cff;
+  box-shadow: 0 0 8px #646cff;
+  border-radius: 2px;
+}
