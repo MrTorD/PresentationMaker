@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { useTextEditor } from "../../../contexts/TextEditorContext.ts";
 import TextEditorMenu from "./TextEditorMenu/TextEditorMenu.tsx";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import CreationMenu from "./CreationMenu/CreationMenu.tsx";
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
@@ -72,7 +73,7 @@ function ToolBar() {
           dispatch(addSlide({}));
         }}
       >
-        Добавить слайд
+        Добавить
       </button>
 
       <button
@@ -80,7 +81,7 @@ function ToolBar() {
         disabled={!slides[mainSlideIndex]?.id}
         onClick={() => dispatch(removeSlide({ id: slides[mainSlideIndex].id }))}
       >
-        Удалить слайд
+        Удалить
       </button>
 
       <button
@@ -103,9 +104,10 @@ function ToolBar() {
           );
         }}
       >
-        Изменить фон
+        Фон
       </button>
 
+      <CreationMenu />
       <TextEditorMenu text={activeText}></TextEditorMenu>
 
       <p className={styles["name"]}>{name}</p>

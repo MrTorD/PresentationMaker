@@ -1,0 +1,26 @@
+{
+  "type": "doc",
+  "content": [
+    { "type": "paragraph" },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "marks": [
+            {
+              "type": "textStyle",
+              "attrs": {
+                "fontFamily": "Calibri",
+                "fontSize": "50px",
+                "color": "#000000"
+              }
+            }
+          ],
+          "text": "Новый текст"
+        }
+      ]
+    },
+    { "type": "paragraph" }
+  ]
+}

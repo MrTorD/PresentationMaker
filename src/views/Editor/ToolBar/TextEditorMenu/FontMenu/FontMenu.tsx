@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTextEditor } from "../../../../../contexts/TextEditorContext";
 import styles from "./FontMenu.module.css";
-import TextStyleButtons from "./StyleButtons/TextStyleButtons";
+import TextStyleButtons from "./TextStyleButtons/TextStyleButtons";
 import { useEditorState } from "@tiptap/react";
 
 function FontMenu() {
