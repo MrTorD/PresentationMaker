@@ -23,6 +23,26 @@ export function changeMainSlideReducer(
   state.present.mainSlide.index = action.payload.index;
 }
 
+export function copySlideRecuder(
+  state: WritableDraft<PresentationState>,
+  action: PayloadAction<{ id: string }>,
+) {
+  if (!state) return;
+  registerAction(state, [action.payload.id], []);
+  const sourceSlide = state.present.slides.find(
+    (slide) => slide.id === action.payload.id,
+  );
+
+  if (!sourceSlide) return;
+
+  const index = state.present.slides.indexOf(sourceSlide);
+  const copy: Slide = {
+    ...sourceSlide,
+    id: crypto.randomUUID(),
+  };
+  state.present.slides.splice(index + 1, 0, copy);
+}
+
 export function addSlideReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{ background?: Color | Picture }>,

@@ -76,10 +76,7 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
 
   if (!o) return;
 
-  const onDrag = (
-    delta: { x: number; y: number },
-    startSize: { x: number; y: number; w: number; h: number },
-  ) => {
+  const onDrag = (delta: { x: number; y: number }, startSize: Size) => {
     return {
       x: startSize.x + delta.x,
       y: startSize.y + delta.y,
@@ -88,7 +85,7 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
     };
   };
 
-  const defaultStyle = {
+  const defaultStyle: React.CSSProperties = {
     left: `${size.x}px`,
     top: `${size.y}px`,
     width: `${size.w}px`,
@@ -138,7 +135,7 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
       >
         {o.type === "text" && (
           <>
-            <div className={"hello"} style={defaultStyle}>
+            <div className={"slide-object-content"} style={defaultStyle}>
               <TextObject
                 slideId={slide.id}
                 object={o}

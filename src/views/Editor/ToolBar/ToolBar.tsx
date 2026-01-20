@@ -2,7 +2,6 @@ import styles from "./ToolBar.module.css";
 import { useDispatch } from "react-redux";
 import type { AppDispatch, RootState } from "../../../common/store/index.ts";
 import {
-  changeBackground,
   isAvalibleRedo,
   isAvalibleUndo,
   redo,
@@ -35,9 +34,6 @@ function ToolBar() {
   );
   const slides = useSelector(
     (state: RootState) => state.presentation!.present.slides,
-  );
-  const mainSlideIndex = useSelector(
-    (state: RootState) => state.presentation!.present.mainSlide.index,
   );
 
   return (

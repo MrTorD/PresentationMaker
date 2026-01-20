@@ -16,7 +16,7 @@ type UpdatedSize = {
 
 export type onDragFunction = (
   delta: { x: number; y: number },
-  startSize: { x: number; y: number; w: number; h: number },
+  startSize: Size,
 ) => UpdatedSize;
 
 type useDragAndDropArgs = {

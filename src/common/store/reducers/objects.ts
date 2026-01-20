@@ -60,3 +60,44 @@ export function removeObjectFromSelectionReducer(
       info.slideId !== action.payload.slideId,
   );
 }
+
+export function changeObjLayerReducer(
+  state: WritableDraft<PresentationState>,
+  action: PayloadAction<{
+    slideId: string;
+    objId: string;
+    isForward: boolean;
+    isMaximally: boolean;
+  }>,
+) {
+  if (!state) return;
+  const slide = state.present.slides.find(
+    (s) => s.id === action.payload.slideId,
+  );
+  if (!slide) return;
+  const from = slide.slideObjects.findIndex(
+    (o) => o.id === action.payload.objId,
+  );
+  if (from === -1) return;
+
+  let to = from;
+
+  if (action.payload.isForward) {
+    to = action.payload.isMaximally
+      ? slide.slideObjects.length - 1
+      : Math.min(from + 1, slide.slideObjects.length - 1);
+  } else {
+    to = action.payload.isMaximally ? 0 : Math.max(0, from - 1);
+  }
+
+  if (to === from) return;
+
+  registerAction(
+    state,
+    [],
+    [{ slideId: slide.id, objId: action.payload.objId }],
+  );
+
+  const [movedObject] = slide.slideObjects.splice(from, 1);
+  slide.slideObjects.splice(to, 0, movedObject);
+}

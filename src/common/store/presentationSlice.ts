@@ -10,6 +10,7 @@ import {
   addSlideReducer,
   changeMainSlideReducer,
   changeNameReducer,
+  copySlideRecuder,
   redoReducer,
   removeSlideReducer,
   undoReducer,
@@ -25,6 +26,7 @@ import {
 } from "./reducers/slides";
 import {
   addObjectToSelectionReducer,
+  changeObjLayerReducer,
   editTextReducer,
   removeObjectFromSelectionReducer,
 } from "./reducers/objects";
@@ -55,6 +57,7 @@ const presentationSlice = createSlice({
     changeMainSlide: changeMainSlideReducer,
 
     addSlide: addSlideReducer,
+    copySlide: copySlideRecuder,
     removeSlide: removeSlideReducer,
     changeBackground: changeBackgroundReducer,
     changeSlidesPositions: changeSlidesPositionsReducer,
@@ -63,6 +66,7 @@ const presentationSlice = createSlice({
 
     addObject: addObjectReducer,
     deleteObj: deleteObjReducer,
+    changeObjLayer: changeObjLayerReducer,
     changeObjsPositons: changeObjsPositonsReducer,
     editText: editTextReducer,
     addObjectToSelection: addObjectToSelectionReducer,
@@ -159,6 +163,7 @@ export const {
   changeName,
   changeMainSlide,
   addSlide,
+  copySlide,
   removeSlide,
   changeBackground,
   addSlideToSelection,
@@ -167,6 +172,7 @@ export const {
   addObject,
   deleteObj,
   changeObjsPositons,
+  changeObjLayer,
   editText,
   addObjectToSelection,
   removeObjectFromSelection,

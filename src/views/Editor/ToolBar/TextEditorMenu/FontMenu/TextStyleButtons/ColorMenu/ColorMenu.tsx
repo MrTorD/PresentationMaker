@@ -2,6 +2,7 @@ import { PlusIcon } from "@phosphor-icons/react";
 import styles from "./ColorMenu.module.css";
 import { useRef } from "react";
 import type { Editor } from "@tiptap/react";
+import colors from "./colors";
 
 type ColorMenuProps = {
   editor: Editor;
@@ -11,27 +12,6 @@ type ColorMenuProps = {
 function ColorMenu(props: ColorMenuProps) {
   const { editor, onClose } = props;
   const colorInputRef = useRef<HTMLInputElement>(null);
-
-  const colors = [
-    "#000000",
-    "#434343",
-    "#666666",
-    "#999999",
-    "#b7b7b7",
-    "#cccccc",
-    "#d9d9d9",
-    "#efefef",
-    "#ffffff",
-    "#980000",
-    "#ff0000",
-    "#ff9900",
-    "#ffff00",
-    "#00ff00",
-    "#00ffff",
-    "#4a86e8",
-    "#0000ff",
-    "#9900ff",
-  ];
 
   const { currentColor } = editor.getAttributes("textStyle");
 

@@ -6,7 +6,7 @@
   "scripts": {
     "lint-check": "eslint . && npx prettier . --check && npx stylelint \"**/*.css\"",
     "lint-fix": "npx prettier . --write && npx stylelint \"**/*.css\" --fix",
-    "gen-schema": "npx ts-json-schema-generator --tsconfig tsconfig.schema.json --path \"src/stock/types.ts\" --type \"Presentation\" --out presenationSchema.json",
+    "gen-schema": "npx ts-json-schema-generator --tsconfig tsconfig.schema.json --path \"src/stock/types.ts\" --type \"Presentation\" --out presentationSchema.json",
     "gen-schema-alt": "npx ts-json-schema-generator --path ./src/stock/types.ts --type Presentation --tsconfig ./tsconfig.schema.json | Out-File -FilePath src/common/store/presentationSchema.json -Encoding UTF8",
     "dev": "vite",
     "build": "tsc -b && vite build",

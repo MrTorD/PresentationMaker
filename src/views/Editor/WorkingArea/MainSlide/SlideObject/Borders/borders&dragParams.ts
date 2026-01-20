@@ -9,19 +9,17 @@ type PointParams = {
   onDrag: onDragFunction;
 };
 
-type BorderParams = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-};
-
-export function defineBordersParams(size: Size, name: string): BorderParams {
+export function defineBordersParams(size: Size, name: string): Size {
   const thickness = 5;
 
   switch (name) {
     case "top":
-      return { x: size.x, y: size.y, w: size.w, h: thickness };
+      return {
+        x: size.x,
+        y: size.y,
+        w: size.w,
+        h: thickness,
+      };
     case "bottom":
       return {
         x: size.x,
@@ -37,9 +35,19 @@ export function defineBordersParams(size: Size, name: string): BorderParams {
         h: size.h,
       };
     case "left":
-      return { x: size.x, y: size.y, w: thickness, h: size.h };
+      return {
+        x: size.x,
+        y: size.y,
+        w: thickness,
+        h: size.h,
+      };
   }
-  return { x: size.x, y: size.y, w: size.w, h: thickness };
+  return {
+    x: size.x,
+    y: size.y,
+    w: size.w,
+    h: thickness,
+  };
 }
 
 export function definePointParams(
@@ -124,10 +132,7 @@ export function definePointParams(
       return { left: size.x + size.w / 2, top: size.y + size.h, onDrag };
 
     case "left":
-      onDrag = (
-        delta: { x: number; y: number },
-        startSize: { x: number; y: number; w: number; h: number },
-      ) => {
+      onDrag = (delta: { x: number; y: number }, startSize: Size) => {
         return {
           x: startSize.x + delta.x,
           w: startSize.w - delta.x,
@@ -136,15 +141,20 @@ export function definePointParams(
       return { left: size.x, top: size.y + size.h / 2, onDrag };
 
     case "right":
-      onDrag = (
-        delta: { x: number; y: number },
-        startSize: { x: number; y: number; w: number; h: number },
-      ) => {
+      onDrag = (delta: { x: number; y: number }, startSize: Size) => {
         return {
           w: startSize.w + delta.x,
         };
       };
       return { left: size.x + size.w, top: size.y + size.h / 2, onDrag };
+
+    case "rotate":
+      onDrag = (delta: { x: number; y: number }) => {
+        return {
+          angle: (180 / Math.PI) * Math.atan2(delta.y, delta.x),
+        };
+      };
+      return { left: size.x + size.w / 2, top: size.y - 30, onDrag };
 
     default:
       return undefined;

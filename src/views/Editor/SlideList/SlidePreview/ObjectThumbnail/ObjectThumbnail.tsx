@@ -1,5 +1,6 @@
 import getImageProxyUrl from "../../../../../stock/getProxyUrl";
 import type { ImageField, TextField } from "../../../../../stock/types";
+import type { Size } from "../../../../../stock/useDragAndDrop";
 import styles from "./ObjectThumbnail.module.css";
 import TextThumbnail from "./TextThumbnail/TextThumbnail";
 
@@ -12,7 +13,7 @@ function ObjectThumbnail(props: ObjectThumbnailProps) {
   const o = props.object;
   const scale = props.scale;
 
-  const size = { x: o.x, y: o.y, w: o.w, h: o.h };
+  const size: Size = { x: o.x, y: o.y, w: o.w, h: o.h };
 
   const containerStyle: React.CSSProperties = {
     left: (size.w < 0 ? size.x + size.w : size.x) * scale,

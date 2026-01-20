@@ -51,6 +51,7 @@ function Borders(props: BordersProps) {
     "left",
     "right",
   ];
+
   const points = pointsNames.map((p) => {
     const pointProps = definePointParams(size, p);
     if (pointProps)
