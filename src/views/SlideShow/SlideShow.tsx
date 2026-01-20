@@ -14,6 +14,9 @@ function Slideshow() {
   const width = useSelector(
     (state: RootState) => state.presentation!.present.mainSlide.width,
   );
+  const height = useSelector(
+    (state: RootState) => state.presentation!.present.mainSlide.height,
+  );
 
   const slidesCount = useSelector(
     (state: RootState) => state.presentation!.present.slides.length,
@@ -64,12 +67,13 @@ function Slideshow() {
   }, [dispatch, index, id, navigate, slidesCount]);
 
   const clientWidth = document.documentElement.clientWidth;
+  const clientHeight = document.documentElement.clientHeight;
 
   const slideObjects = slide?.slideObjects.map((o) => (
     <ObjectThumbnail
       key={o.id}
       object={o}
-      scale={clientWidth / width}
+      scale={Math.min(clientWidth / width, clientHeight / height)}
     ></ObjectThumbnail>
   ));
 

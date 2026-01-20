@@ -2,38 +2,26 @@ import { FileArrowUpIcon, LinkIcon, XIcon } from "@phosphor-icons/react";
 import styles from "./ImageUploader.module.css";
 import { uploadImage, uploadImageByUrl } from "../../../../../../appwrite";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { type AppDispatch } from "../../../../../common/store";
-import type { ImageField } from "../../../../../stock/types";
-import { addObject } from "../../../../../common/store/presentationSlice";
 
 type ImageUploaderProps = {
-  currentSlideId: string;
+  onUpload: (result: { id: string; url: string }) => void;
   onClose: () => void;
+  children?: React.ReactNode;
 };
 
 function ImageUploader(props: ImageUploaderProps) {
-  const { onClose, currentSlideId } = props;
+  const { children, onUpload, onClose } = props;
 
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
-  const dispatch = useDispatch<AppDispatch>();
 
   const handleSubmit = async (source: File | string) => {
     try {
       const result = await (typeof source === "string"
         ? uploadImageByUrl(source)
         : uploadImage(source));
-      const image: ImageField = {
-        id: crypto.randomUUID(),
-        type: "image",
-        src: result.url,
-        x: 200,
-        y: 200,
-        w: 200,
-        h: 200,
-      };
-      dispatch(addObject({ slideId: currentSlideId, object: image }));
+
+      onUpload(result);
       onClose();
     } catch (err) {
       if (err instanceof Error) setError(err.message);
@@ -70,7 +58,7 @@ function ImageUploader(props: ImageUploaderProps) {
 
         <div className={styles["divier"]}>Или</div>
 
-        <div className={"input-url-container"}>
+        <div className={styles["input-url-container"]}>
           <label className={styles["url-label"]}>
             <LinkIcon size={32} weight="bold"></LinkIcon>
             <input
@@ -92,6 +80,7 @@ function ImageUploader(props: ImageUploaderProps) {
         >
           Добавить
         </button>
+        {children && <div className={styles["extra-content"]}>{children}</div>}
         <div className={styles["error"]}>{error}</div>
       </div>
     </div>

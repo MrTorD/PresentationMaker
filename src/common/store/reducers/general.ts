@@ -33,7 +33,7 @@ export function addSlideReducer(
     id: crypto.randomUUID(),
     background: action.payload.background || {
       type: "color",
-      src: "#808080",
+      src: "#fff",
     },
     slideObjects: [],
   };
@@ -45,11 +45,16 @@ export function removeSlideReducer(
   action: PayloadAction<{ id: string }>,
 ) {
   if (!state) return;
-  if (
-    state.present.slides.length === state.present.mainSlide.index + 1 &&
-    state.present.mainSlide.index !== 0
-  )
-    state.present.mainSlide.index--;
+  const slideIndex = state.present.slides.findIndex(
+    (s) => s.id === action.payload.id,
+  );
+  const currentIndex = state.present.mainSlide.index;
+
+  if (slideIndex < currentIndex)
+    state.present.mainSlide.index = currentIndex - 1;
+  else if (slideIndex === currentIndex)
+    state.present.mainSlide.index = Math.max(0, currentIndex - 1);
+
   registerAction(state, [action.payload.id], []);
   state.present.slides = state.present.slides.filter(
     (s) => s.id !== action.payload.id,
@@ -60,9 +65,10 @@ export function undoReducer(state: WritableDraft<PresentationState>) {
   if (!state) return;
   if (state.past.length === 0) return;
   const previousState = state.past.pop()!;
+
   state.future.push({
     state: state.present,
-    modifiedSlideIds: [state.present.slides[state.present.mainSlide.index].id],
+    modifiedSlideIds: state.present.selection.slidesId,
     modifiedObjectsInfo: state.present.selection.objsInfo,
   });
   const newMainSlide = previousState.state.slides.find(
@@ -86,9 +92,10 @@ export function redoReducer(state: WritableDraft<PresentationState>) {
   if (!state) return;
   if (state.future.length === 0) return;
   const nextState = state.future.pop()!;
+
   state.past.push({
     state: state.present,
-    modifiedSlideIds: [state.present.slides[state.present.mainSlide.index].id],
+    modifiedSlideIds: state.present.selection.slidesId,
     modifiedObjectsInfo: state.present.selection.objsInfo,
   });
   const newMainSlide = nextState.state.slides.find(

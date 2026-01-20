@@ -1,0 +1,28 @@
+.export-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.export-container {
+  display: block;
+  visibility: visible;
+  width: 1122px;
+}
+
+.pdf-page {
+  display: block;
+  width: 297mm;
+  height: 210mm;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: white;
+  break-after: always !important;
+}

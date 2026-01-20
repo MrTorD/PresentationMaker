@@ -1,3 +1,4 @@
+import getImageProxyUrl from "../../../../../stock/getProxyUrl";
 import type { ImageField, TextField } from "../../../../../stock/types";
 import styles from "./ObjectThumbnail.module.css";
 import TextThumbnail from "./TextThumbnail/TextThumbnail";
@@ -35,7 +36,7 @@ function ObjectThumbnail(props: ObjectThumbnailProps) {
         )}
         {o.type === "image" && (
           <img
-            src={o.src}
+            src={getImageProxyUrl(o.src)}
             tabIndex={0}
             draggable={false}
             className={styles["thumbnail-content"]}

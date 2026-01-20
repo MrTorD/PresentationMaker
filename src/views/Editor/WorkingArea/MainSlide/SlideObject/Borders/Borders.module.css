@@ -5,7 +5,7 @@
 
 .border {
   position: absolute;
-  background-color: white;
+  background-color: #646cff;
   cursor: move;
   z-index: 1;
 }

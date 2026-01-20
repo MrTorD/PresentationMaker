@@ -14,6 +14,7 @@ import {
 } from "../../../../common/store/presentationSlice";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../common/store";
+import { useContextMenu } from "../../../../contexts/ContextMenuContext";
 
 type SlidePreviewProps = {
   slide: Slide;
@@ -46,6 +47,7 @@ const SlidePreview = forwardRef((props: SlidePreviewProps, ref) => {
   } = props;
 
   const dispatch = useDispatch<AppDispatch>();
+  const { onOpen } = useContextMenu();
 
   const { size, onMouseDown } = useDragAndDrop({
     startY: margin * index,
@@ -97,11 +99,17 @@ const SlidePreview = forwardRef((props: SlidePreviewProps, ref) => {
     }
   };
 
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onOpen(e, { slide, type: "slide" });
+  };
+
   return (
     <div
       className={styles["slide-preview-container"]}
       style={{ top: size.y }}
       onMouseDown={(e: React.MouseEvent) => handleDrag(e)}
+      onContextMenu={handleContextMenu}
     >
       <li
         value={index + 1}

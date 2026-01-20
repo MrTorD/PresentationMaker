@@ -1,5 +1,5 @@
 import styles from "./SlideObject.module.css";
-import { forwardRef, useImperativeHandle } from "react";
+import React, { forwardRef, useImperativeHandle } from "react";
 import {
   useDragAndDrop,
   type onDragFunction,
@@ -15,6 +15,7 @@ import { addObjectToSelection } from "../../../../../common/store/presentationSl
 import { useSelector } from "react-redux";
 import type { ImageField, TextField } from "../../../../../stock/types.ts";
 import TextObject from "./TextObject/TextObject.tsx";
+import { useContextMenu } from "../../../../../contexts/ContextMenuContext.ts";
 
 type SlideObjectProps = {
   id: string;
@@ -49,6 +50,7 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
   });
 
   const dispatch = useDispatch<AppDispatch>();
+  const { onOpen } = useContextMenu();
 
   useImperativeHandle(ref, () => ({
     startDrag: onMouseDown,
@@ -93,8 +95,16 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
     height: `${size.h}px`,
   };
 
+  const directionX = size.w < 0 ? -1 : 1;
+  const directionY = size.h < 0 ? -1 : 1;
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onOpen(e, { object: o, slideId: slide.id, type: "object" });
+  };
+
   return (
-    <>
+    <div onContextMenu={handleContextMenu}>
       {isFocused && (
         <Borders
           focusedObj={o}
@@ -159,19 +169,12 @@ const SlideObject = forwardRef((props: SlideObjectProps, ref) => {
               ...defaultStyle,
               width: size.w < 0 ? -size.w : size.w,
               height: size.h < 0 ? -size.h : size.h,
-              transform:
-                size.w < 0 && size.h < 0
-                  ? "scale(-1)"
-                  : size.w < 0
-                    ? "scale(-1, 1)"
-                    : size.h < 0
-                      ? "scale(1, -1)"
-                      : "scale(1)",
+              transform: `scale(${directionX}, ${directionY})`,
             }}
           ></img>
         )}
       </div>
-    </>
+    </div>
   );
 });
 

@@ -2,12 +2,10 @@ import styles from "./ToolBar.module.css";
 import { useDispatch } from "react-redux";
 import type { AppDispatch, RootState } from "../../../common/store/index.ts";
 import {
-  addSlide,
   changeBackground,
   isAvalibleRedo,
   isAvalibleUndo,
   redo,
-  removeSlide,
   undo,
 } from "../../../common/store/presentationSlice.ts";
 import { useSelector } from "react-redux";
@@ -16,6 +14,7 @@ import { useTextEditor } from "../../../contexts/TextEditorContext.ts";
 import TextEditorMenu from "./TextEditorMenu/TextEditorMenu.tsx";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import CreationMenu from "./CreationMenu/CreationMenu.tsx";
+import StyleChanger from "./StyleChanger/StyleChanger.tsx";
 
 function ToolBar() {
   const dispatch = useDispatch<AppDispatch>();
@@ -70,47 +69,18 @@ function ToolBar() {
       <button
         className={styles.button}
         onClick={() => {
-          dispatch(addSlide({}));
+          window.dispatchEvent(new Event("EXPORT_TO_PDF"));
         }}
       >
-        Добавить
+        Экспорт в PDF
       </button>
 
-      <button
-        className={styles.button}
-        disabled={!slides[mainSlideIndex]?.id}
-        onClick={() => dispatch(removeSlide({ id: slides[mainSlideIndex].id }))}
-      >
-        Удалить
-      </button>
-
-      <button
-        className={styles.button}
-        disabled={!slides[mainSlideIndex]?.id}
-        onClick={() => {
-          const isPicture = confirm(
-            "Вы хотите изменить фон на картинку или цвет?\nОК - картинка, Отмена - цвет",
-          );
-          const src =
-            prompt(
-              isPicture ? "Введите URL картинки " : "Введите HEX код цвета",
-            ) || "";
-          dispatch(
-            changeBackground({
-              slideId: slides[mainSlideIndex].id,
-              src,
-              type: isPicture ? "picture" : "color",
-            }),
-          );
-        }}
-      >
-        Фон
-      </button>
-
+      <StyleChanger />
       <CreationMenu />
       <TextEditorMenu text={activeText}></TextEditorMenu>
 
       <p className={styles["name"]}>{name}</p>
+
       <button
         className={styles["button"]}
         disabled={slides.length == 0}

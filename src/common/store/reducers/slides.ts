@@ -6,20 +6,32 @@ import type { ImageField, TextField } from "../../../stock/types";
 export function changeBackgroundReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{
-    slideId: string;
+    slideId?: string;
     src: string;
     type: "color" | "picture";
+    isAll?: boolean;
   }>,
 ) {
   if (!state) return;
-  const slide = state.present.slides.find(
-    (slide) => slide.id === action.payload.slideId,
-  );
-  if (slide) registerAction(state, [slide.id], []);
-  slide!.background = {
-    src: action.payload.src,
-    type: action.payload.type,
-  };
+
+  if (action.payload.isAll) {
+    registerAction(state, [], []);
+    state.present.slides.forEach((slide) => {
+      slide.background = {
+        src: action.payload.src,
+        type: action.payload.type,
+      };
+    });
+  } else {
+    const slide = state.present.slides.find(
+      (slide) => slide.id === action.payload.slideId,
+    );
+    if (slide) registerAction(state, [slide.id], []);
+    slide!.background = {
+      src: action.payload.src,
+      type: action.payload.type,
+    };
+  }
 }
 
 export function addObjectReducer(
@@ -48,18 +60,21 @@ export function deleteObjReducer(
   action: PayloadAction<{ slideId: string; objId: string }>,
 ) {
   if (!state) return;
+
   const slide = state.present.slides.find(
     (s) => s.id === action.payload.slideId,
   );
-  if (slide)
+
+  if (slide) {
     registerAction(
       state,
       [slide.id],
       [{ objId: action.payload.objId, slideId: slide.id }],
     );
-  slide!.slideObjects = slide!.slideObjects.filter(
-    (o) => o.id !== action.payload.objId,
-  );
+    slide.slideObjects = slide.slideObjects.filter(
+      (o) => o.id !== action.payload.objId,
+    );
+  }
 }
 
 export function changeObjsPositonsReducer(

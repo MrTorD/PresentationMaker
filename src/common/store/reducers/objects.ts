@@ -2,13 +2,14 @@ import type { PayloadAction, WritableDraft } from "@reduxjs/toolkit";
 import type { PresentationState } from "../presentationSlice";
 import type { TextField } from "../../../stock/types";
 import { registerAction } from "./general";
+import type { JSONContent } from "@tiptap/react";
 
 export function editTextReducer(
   state: WritableDraft<PresentationState>,
   action: PayloadAction<{
     slideId: string;
     objId: string;
-    newContent: any; //temp
+    newContent: JSONContent;
   }>,
 ) {
   if (state === null) return;

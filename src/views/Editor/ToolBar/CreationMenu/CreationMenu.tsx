@@ -7,7 +7,7 @@ import {
   addObject,
   addSlide,
 } from "../../../../common/store/presentationSlice";
-import type { TextField } from "../../../../stock/types";
+import type { ImageField, TextField } from "../../../../stock/types";
 import { useSelector } from "react-redux";
 import defaultContent from "./defaultTextContent.json";
 import ImageUploader from "./ImageUploader/ImageUploader";
@@ -34,13 +34,26 @@ function CreationMenu() {
     content: defaultContent,
   };
 
+  const onUpload = (result: { id: string; url: string }) => {
+    const image: ImageField = {
+      id: crypto.randomUUID(),
+      type: "image",
+      src: result.url,
+      x: 200,
+      y: 200,
+      w: 200,
+      h: 200,
+    };
+    dispatch(addObject({ slideId: currentSlideId, object: image }));
+  };
+
   return (
     <div className={styles["container"]}>
       <button
         className={styles["create-button"]}
         onClick={() => setIsMenuOpen(!isMenuOpen)}
       >
-        Создать/
+        Создать
         <CaretDownIcon weight={"bold"} size={14} />
       </button>
 
@@ -78,7 +91,7 @@ function CreationMenu() {
       {isModalOpen && (
         <ImageUploader
           onClose={() => setIsModalOpen(false)}
-          currentSlideId={currentSlideId}
+          onUpload={onUpload}
         />
       )}
     </div>
