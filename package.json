@@ -1,7 +1,7 @@
 {
   "name": "presentationmaker",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "lint-check": "eslint . && npx prettier . --check && npx stylelint \"**/*.css\"",

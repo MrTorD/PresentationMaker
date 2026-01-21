@@ -15,6 +15,7 @@ import {
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../common/store";
 import { useContextMenu } from "../../../../contexts/ContextMenuContext";
+import getImageProxyUrl from "../../../../stock/getProxyUrl";
 
 type SlidePreviewProps = {
   slide: Slide;
@@ -80,7 +81,7 @@ const SlidePreview = forwardRef((props: SlidePreviewProps, ref) => {
 
   const pictureStyle = {
     ...defaultStyle,
-    backgroundImage: `url(${slide.background.src})`,
+    backgroundImage: `url(${getImageProxyUrl(slide.background.src)})`,
     backgroundSize: `${width}px ${height}px`,
   };
 
