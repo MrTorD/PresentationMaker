@@ -8,7 +8,14 @@ import {
 } from "../../../common/store/index.ts";
 import { useDispatch } from "react-redux";
 
-function WorkingArea() {
+type WorkingAreaProps = {
+  width: number;
+  height: number;
+};
+
+function WorkingArea(props: WorkingAreaProps) {
+  const { width, height } = props;
+
   const dispatch = useDispatch<AppDispatch>();
 
   const slides = useSelector(
@@ -21,28 +28,20 @@ function WorkingArea() {
   const slide = slides[mainSlide.index];
 
   return (
-    <div
-      className={styles["working-area"]}
-      style={{ width: mainSlide.width, height: mainSlide.height }}
-    >
-      <div
-        className={styles["main-slide"]}
-        style={{ width: mainSlide.width, height: mainSlide.height }}
-      >
+    <div className={styles["working-area"]} style={{ width, height }}>
+      <div className={styles["main-slide"]} style={{ width, height }}>
         {!slide ? (
           <div
             className={styles["create-slide"]}
-            style={{ width: mainSlide.width, height: mainSlide.height }}
+            style={{ width, height }}
             onClick={() =>
-              dispatch(
-                addSlide({ background: { type: "color", src: "#808080" } }),
-              )
+              dispatch(addSlide({ background: { type: "color", src: "#fff" } }))
             }
           >
             Создать слайд
           </div>
         ) : (
-          <MainSlide></MainSlide>
+          <MainSlide width={width} height={height}></MainSlide>
         )}
       </div>
     </div>

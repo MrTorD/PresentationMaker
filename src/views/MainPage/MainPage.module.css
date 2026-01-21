@@ -15,16 +15,20 @@
 
 .header {
   font-size: xxx-large;
+  margin-bottom: 150px;
 }
 
 .presentations {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 350px);
   justify-content: center;
+  gap: 20px;
+  width: 85%;
 }
 
 .presentation {
   position: relative;
+  width: 350px;
   height: 300px;
   display: flex;
   flex-direction: column;
@@ -32,19 +36,46 @@
   align-items: center;
   cursor: pointer;
   margin: 10px;
+  border: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.delete {
+  position: absolute;
+  color: white;
+  bottom: 5px;
+  right: 5px;
+  border: none;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.delete:hover {
+  color: red;
 }
 
 .slide-preview {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   overflow: hidden;
   position: relative;
+  object-fit: cover;
+  object-position: center;
 }
 
 .logout {
   background-color: transparent;
   border: 0;
   outline: none;
+}
+
+.logout:hover {
+  color: rgb(184 62 62);
 }
 
 .presentation-info {
@@ -68,6 +99,7 @@
 }
 
 .presentation:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 20px rgb(0 0 0 / 10%);
+  transform: translateY(-8px);
+  border-color: #646cff;
+  box-shadow: 0 12px 24px rgb(0 0 0 / 15%);
 }

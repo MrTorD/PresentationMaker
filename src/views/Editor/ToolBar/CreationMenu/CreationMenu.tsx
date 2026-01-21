@@ -49,10 +49,7 @@ function CreationMenu() {
 
   return (
     <div className={styles["container"]}>
-      <button
-        className={styles["create-button"]}
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
-      >
+      <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
         Создать
         <CaretDownIcon weight={"bold"} size={14} />
       </button>

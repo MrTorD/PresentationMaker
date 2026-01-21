@@ -11,7 +11,6 @@ import {
   isAvalibleUndo,
 } from "../../common/store/presentationSlice";
 import { useDispatch } from "react-redux";
-import Autosave from "../../common/Autosave";
 import ContextMenu from "./ContextMenu/ContextMenu";
 import ContextMenuProvider from "../../contexts/ContextMenuProvider";
 import type {
@@ -19,6 +18,7 @@ import type {
   TargetType,
 } from "../../contexts/ContextMenuContext";
 import ExportContainer from "./ExportContainer/ExportContainer";
+import StatusBar from "./StatusBar";
 
 export type MenuState = {
   isVisible: boolean;
@@ -28,12 +28,14 @@ export type MenuState = {
 
 function Editor() {
   const dispatch = useDispatch<AppDispatch>();
-
   const [menuState, setMenuState] = useState<MenuState>({
     isVisible: false,
     target: null,
     position: null,
   });
+
+  const width = 1344;
+  const height = 756;
 
   const handleMenuOpen = (position: MenuPosition, target: TargetType) => {
     setMenuState({
@@ -92,8 +94,6 @@ function Editor() {
 
   return (
     <div className={styles["container"]}>
-      <Autosave interval={5000} />
-      {/* ПЕРЕДЕЛАТЬ АВТОСЕЙВ????!!! Debounce?? */}
       <ContextMenuProvider onOpen={handleMenuOpen} onClose={handleMenuClose}>
         {menuState.isVisible && menuState.position && menuState.target && (
           <ContextMenu
@@ -102,10 +102,11 @@ function Editor() {
             onClose={handleMenuClose}
           />
         )}
+        <StatusBar interval={3000} />
         <ToolBar />
         <div className={styles["editor-area"]}>
-          <SlideList />
-          <WorkingArea />
+          <SlideList mainSlideW={width} mainSlideH={height} />
+          <WorkingArea width={width} height={height} />
         </div>
       </ContextMenuProvider>
       <ExportContainer />

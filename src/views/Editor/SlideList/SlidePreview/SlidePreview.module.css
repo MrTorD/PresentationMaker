@@ -4,8 +4,10 @@
 
 .slide-preview,
 .selected-slide-preview {
+  box-sizing: border-box;
   position: relative;
-  overflow: hidden;
+
+  /* overflow: hidden; */
   cursor: pointer;
   border-radius: 8px;
   outline: 4px solid transparent;

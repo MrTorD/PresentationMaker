@@ -11,13 +11,13 @@
 .export-container {
   display: block;
   visibility: visible;
-  width: 1122px;
+  width: 1344px;
 }
 
 .pdf-page {
   display: block;
-  width: 297mm;
-  height: 210mm;
+  width: 1344px;
+  height: 756px;
   margin: 0;
   padding: 0;
   position: relative;

@@ -6,8 +6,6 @@ export type Presentation = {
   slides: Slide[];
   mainSlide: {
     index: number;
-    width: number;
-    height: number;
   };
   selection: Selection;
 };

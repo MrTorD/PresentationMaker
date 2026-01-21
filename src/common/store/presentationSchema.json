@@ -68,17 +68,11 @@
         "mainSlide": {
           "additionalProperties": false,
           "properties": {
-            "height": {
-              "type": "number"
-            },
             "index": {
-              "type": "number"
-            },
-            "width": {
               "type": "number"
             }
           },
-          "required": ["index", "width", "height"],
+          "required": ["index"],
           "type": "object"
         },
         "name": {

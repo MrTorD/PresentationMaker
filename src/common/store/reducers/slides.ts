@@ -179,3 +179,36 @@ export function changeSlidesPositionsReducer(
     }
   });
 }
+
+export function changeSlideOrderReducer(
+  state: WritableDraft<PresentationState>,
+  action: PayloadAction<{
+    id: string;
+    isForward: boolean;
+    isMaximally: boolean;
+  }>,
+) {
+  if (!state) return;
+  const slides = state.present.slides;
+  if (!slides) return;
+
+  const from = slides.findIndex((s) => s.id === action.payload.id);
+  if (from === -1) return;
+
+  let to = from;
+
+  if (action.payload.isForward) {
+    to = action.payload.isMaximally
+      ? slides.length - 1
+      : Math.min(from + 1, slides.length - 1);
+  } else {
+    to = action.payload.isMaximally ? 0 : Math.max(0, from - 1);
+  }
+
+  if (to === from) return;
+
+  registerAction(state, [action.payload.id], []);
+
+  const [movedSlide] = slides.splice(from, 1);
+  slides.splice(to, 0, movedSlide);
+}

@@ -10,7 +10,13 @@ import type { ImageField, TextField } from "../../../../stock/types.ts";
 import { useDispatch } from "react-redux";
 import { changeObjsPositons } from "../../../../common/store/presentationSlice.ts";
 
-function MainSlide() {
+type MainSlideProps = {
+  width: number;
+  height: number;
+};
+function MainSlide(props: MainSlideProps) {
+  const { width, height } = props;
+
   const selection = useSelector(
     (state: RootState) => state.presentation!.present.selection,
   );
@@ -29,8 +35,6 @@ function MainSlide() {
   const finalObjects = useRef<(TextField | ImageField)[]>([]);
 
   const slide = slides[mainSlide.index];
-  const width = mainSlide.width;
-  const height = mainSlide.height;
 
   const onGroupDrag = (e: React.MouseEvent, onDrag: onDragFunction) => {
     startDragRefs.current.forEach((startDrag, id) => {
@@ -75,7 +79,7 @@ function MainSlide() {
         }
       }}
       id={o.id}
-      slide={{ id: slide.id, width: mainSlide.width, height: mainSlide.height }}
+      slide={{ id: slide.id, width, height }}
       onGroupDrag={onGroupDrag}
       onDragFinish={handleGroupDragFinish}
       isFocused={

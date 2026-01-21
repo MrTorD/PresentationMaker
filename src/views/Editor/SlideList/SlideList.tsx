@@ -11,9 +11,14 @@ import {
   removeSlideFromSelection,
 } from "../../../common/store/presentationSlice.ts";
 
-function SlideList() {
-  const width = 300;
-  const height = 200;
+type SlideListProps = {
+  mainSlideW: number;
+  mainSlideH: number;
+};
+function SlideList(props: SlideListProps) {
+  const { mainSlideW, mainSlideH } = props;
+  const width = 288;
+  const height = 162;
   const margin = 20;
 
   const selection = useSelector(
@@ -70,7 +75,7 @@ function SlideList() {
         margin={margin}
         isSelected={selection.slidesId.some((id) => id === slide.id)}
         isMain={slides[mainSlide.index].id === slide.id}
-        scale={width / mainSlide.width}
+        scale={Math.min(width / mainSlideW, height / mainSlideH)}
       ></SlideThumbnail>
     );
   });

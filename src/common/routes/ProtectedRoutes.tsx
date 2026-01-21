@@ -34,7 +34,7 @@ function DataRequiredRoute() {
         try {
           await dispatch(fetchPresentation(id)).unwrap();
         } catch (err) {
-          console.log(err);
+          console.error(err);
           if (err && typeof err == "object" && "code" in err)
             switch (err.code) {
               case 404:

@@ -1,5 +1,9 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function debounce(fn: any, delay: number) {
+function debounce(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  fn: any,
+  delay: number,
+  onStatusChange?: (isPending: boolean) => void,
+) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let timeoutId: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -8,7 +12,11 @@ function debounce(fn: any, delay: number) {
   const debounced = (...args: any[]) => {
     lastArgs = args;
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn(...args), delay);
+    if (onStatusChange) onStatusChange(true);
+    timeoutId = setTimeout(() => {
+      if (onStatusChange) onStatusChange(false);
+      fn(...args);
+    }, delay);
   };
 
   debounced.flush = () => {
@@ -16,6 +24,7 @@ function debounce(fn: any, delay: number) {
       clearTimeout(timeoutId);
       fn(...lastArgs);
       timeoutId = null;
+      if (onStatusChange) onStatusChange(false);
     }
   };
 

@@ -29,69 +29,67 @@ function ToolBar() {
   );
 
   const id = useSelector((state: RootState) => state.presentation?.present.id);
-  const name = useSelector(
-    (state: RootState) => state.presentation!.present.name,
-  );
   const slides = useSelector(
     (state: RootState) => state.presentation!.present.slides,
   );
 
   return (
-    <div className={styles.toolbar}>
-      <button
-        className={styles.button}
-        disabled={!canUndo}
-        onClick={() => dispatch(undo())}
-      >
-        <ArrowLeftIcon
-          size={16}
-          color={canUndo ? "white" : "gray"}
-          weight="bold"
-        ></ArrowLeftIcon>
-      </button>
+    <div className={styles["toolbar"]}>
+      <div className={styles["left-side"]}>
+        <button
+          className={styles.button}
+          disabled={!canUndo}
+          onClick={() => dispatch(undo())}
+        >
+          <ArrowLeftIcon
+            size={16}
+            color={canUndo ? "white" : "gray"}
+            weight="bold"
+          ></ArrowLeftIcon>
+        </button>
 
-      <button
-        className={styles.button}
-        disabled={!canRedo}
-        onClick={() => dispatch(redo())}
-      >
-        <ArrowRightIcon
-          size={16}
-          color={canRedo ? "white" : "gray"}
-          weight="bold"
-        ></ArrowRightIcon>
-      </button>
+        <button
+          className={styles["button"]}
+          disabled={!canRedo}
+          onClick={() => dispatch(redo())}
+        >
+          <ArrowRightIcon
+            size={16}
+            color={canRedo ? "white" : "gray"}
+            weight="bold"
+          ></ArrowRightIcon>
+        </button>
 
-      <button
-        className={styles.button}
-        onClick={() => {
-          window.dispatchEvent(new Event("EXPORT_TO_PDF"));
-        }}
-      >
-        Экспорт в PDF
-      </button>
+        <StyleChanger />
+        <CreationMenu />
+        <TextEditorMenu text={activeText}></TextEditorMenu>
+      </div>
 
-      <StyleChanger />
-      <CreationMenu />
-      <TextEditorMenu text={activeText}></TextEditorMenu>
-
-      <p className={styles["name"]}>{name}</p>
-
-      <button
-        className={styles["button"]}
-        disabled={slides.length == 0}
-        onClick={() => {
-          if (slides.length != 0) {
-            document.documentElement.requestFullscreen();
-            navigate(`/${id}/slideshow`, { replace: true });
-          }
-        }}
-      >
-        Слайд-шоу
-      </button>
-      <button className={styles["button"]} onClick={() => navigate("/")}>
-        В меню
-      </button>
+      <div className={styles["right-side"]}>
+        <button
+          className={styles.button}
+          onClick={() => {
+            window.dispatchEvent(new Event("EXPORT_TO_PDF"));
+          }}
+        >
+          Экспорт в PDF
+        </button>
+        <button
+          className={styles["button"]}
+          disabled={slides.length == 0}
+          onClick={() => {
+            if (slides.length != 0) {
+              document.documentElement.requestFullscreen();
+              navigate(`/${id}/slideshow`, { replace: true });
+            }
+          }}
+        >
+          Слайд-шоу
+        </button>
+        <button className={styles["button"]} onClick={() => navigate("/")}>
+          В меню
+        </button>
+      </div>
     </div>
   );
 }

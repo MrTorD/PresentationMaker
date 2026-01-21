@@ -134,6 +134,6 @@ const SlidePreview = forwardRef((props: SlidePreviewProps, ref) => {
   );
 });
 
-SlidePreview.displayName = "SlidePreview;";
+SlidePreview.displayName = "SlidePreview";
 
 export default SlidePreview;

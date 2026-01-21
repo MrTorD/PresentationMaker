@@ -1,9 +1,6 @@
 .container {
   position: relative;
-}
-
-.create-button {
-  margin: auto 5px;
+  display: flex;
 }
 
 .drop-down {

@@ -1,13 +1,15 @@
 import { Query, type Models } from "appwrite";
 import {
   account,
+  createPresentation,
+  deletePresentation,
   tablesDB,
   VITE_APPWRITE_DATABASE_ID,
   VITE_APPWRITE_TABLE_ID,
 } from "../../../appwrite";
 import { useSelector } from "react-redux";
 import { type AppDispatch, type RootState } from "../../common/store";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { Dispatch } from "redux";
 import presentationSchema from "../../common/store/presentationSchema.json";
 import Ajv from "ajv";
@@ -17,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import ObjectThumbnail from "../Editor/SlideList/SlidePreview/ObjectThumbnail/ObjectThumbnail";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../common/store/userSlice";
+import { TrashIcon } from "@phosphor-icons/react";
 
 type Row = {
   $id: string;
@@ -89,13 +92,14 @@ function MainPage() {
         className={styles["slide-preview"]}
         draggable={false}
         style={slide.background.type === "picture" ? pictureStyle : colorStyle}
+        key={r.$id}
       >
         {slideObjects}
       </div>
     ) : (
       <div
         className={styles["slide-preview"]}
-        style={{ backgroundColor: "#808080" }}
+        style={{ backgroundColor: "#ffffff" }}
       ></div>
     );
 
@@ -105,6 +109,15 @@ function MainPage() {
         className={styles["presentation"]}
         key={p.id}
       >
+        <TrashIcon
+          className={styles["delete"]}
+          size={14}
+          onClick={(e: React.MouseEvent) => {
+            e.stopPropagation();
+            deletePresentation(r.$id);
+            setRows(rows.filter((row) => row.$id !== r.$id));
+          }}
+        />
         {preview}
         <div className={styles["presentation-info"]}>
           <p className={styles["name"]}>{p.name}</p>
@@ -121,11 +134,16 @@ function MainPage() {
       <div
         className={styles["slide-preview"]}
         draggable={false}
+        onClick={async () => {
+          if (!user) return;
+          const response = await createPresentation(user?.$id);
+          if (response?.$id) navigate(`/${response.$id}/edit`);
+        }}
         style={{
-          width: "305px",
+          width: "296px",
           backgroundImage:
             "url(https://fra.cloud.appwrite.io/v1/storage/buckets/692a2712003aec1bef40/files/6945c363001689510c5e/view?project=6928caa1002d22c1906d&mode=admin)",
-          backgroundSize: "50% 65%",
+          backgroundSize: "50% 85%",
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center",
         }}

@@ -8,6 +8,7 @@ import { type AppDispatch, type RootState } from "../../../common/store";
 import {
   changeBackground,
   changeObjLayer,
+  changeSlideOrder,
   copySlide,
   deleteObj,
   removeSlide,
@@ -84,14 +85,32 @@ function ContextMenu(props: ContextMenuProps) {
       >
         <button
           className={styles["option"]}
-          onClick={() => 5}
+          onClick={() => {
+            dispatch(
+              changeSlideOrder({
+                id: target.slide.id,
+                isForward: false,
+                isMaximally: true,
+              }),
+            );
+            onClose();
+          }}
           disabled={state === "lowest"}
         >
           В начало
         </button>
         <button
           className={styles["option"]}
-          onClick={() => 5}
+          onClick={() => {
+            dispatch(
+              changeSlideOrder({
+                id: target.slide.id,
+                isForward: true,
+                isMaximally: true,
+              }),
+            );
+            onClose();
+          }}
           disabled={state === "highest"}
         >
           В конец

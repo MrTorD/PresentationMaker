@@ -22,13 +22,17 @@ function ExportContainer() {
       margin: 0,
       filename: `${name}.pdf`,
       html2canvas: {
-        scale: 1,
+        scale: 2,
         useCORS: true,
         logging: true,
-        windowWidth: 1122,
-        windowHeight: 794,
+        windowWidth: 1344,
+        windowHeight: element.offsetHeight,
       },
-      jsPDF: { unit: "mm", format: "a4", orientation: "landscape" as const },
+      jsPDF: {
+        unit: "px",
+        format: [1344, 756] as [number, number],
+        orientation: "landscape" as const,
+      },
       pagebreak: { mode: "css" },
     };
 

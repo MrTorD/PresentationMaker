@@ -28,7 +28,7 @@ function App() {
         const user = await account.get();
         dispatch(setUser({ user }));
       } catch (err) {
-        console.log(err);
+        console.error(err);
       } finally {
         setLoading(false);
       }

@@ -148,14 +148,6 @@ export function definePointParams(
       };
       return { left: size.x + size.w, top: size.y + size.h / 2, onDrag };
 
-    case "rotate":
-      onDrag = (delta: { x: number; y: number }) => {
-        return {
-          angle: (180 / Math.PI) * Math.atan2(delta.y, delta.x),
-        };
-      };
-      return { left: size.x + size.w / 2, top: size.y - 30, onDrag };
-
     default:
       return undefined;
   }

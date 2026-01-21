@@ -11,12 +11,9 @@ function Slideshow() {
   const [index, setIndex] = useState(0);
 
   const id = useSelector((state: RootState) => state.presentation!.present.id);
-  const width = useSelector(
-    (state: RootState) => state.presentation!.present.mainSlide.width,
-  );
-  const height = useSelector(
-    (state: RootState) => state.presentation!.present.mainSlide.height,
-  );
+
+  const width = 1344;
+  const height = 756;
 
   const slidesCount = useSelector(
     (state: RootState) => state.presentation!.present.slides.length,

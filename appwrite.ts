@@ -5,6 +5,7 @@ const VITE_APPWRITE_TABLE_ID = "presentations";
 const VITE_APPWRITE_BUCKET_ID = "692a2712003aec1bef40";
 
 import { Client, Account, Databases, Storage, ID, TablesDB } from "appwrite";
+import initialPresentation from "./src/common/store/initialPresentation";
 
 export type AppwriteTableRow = {
   $id: string;
@@ -59,6 +60,36 @@ const uploadImageByUrl = async (url: string) => {
   return uploadImage(file);
 };
 
+const createPresentation = async (OwnerID: string) => {
+  try {
+    const id = ID.unique();
+    const response = await tablesDB.createRow({
+      databaseId: VITE_APPWRITE_DATABASE_ID,
+      tableId: VITE_APPWRITE_TABLE_ID,
+      rowId: id,
+      data: {
+        OwnerID,
+        Presentation: JSON.stringify({ ...initialPresentation, id }),
+      },
+    });
+    return response;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const deletePresentation = async (rowId: string) => {
+  try {
+    await tablesDB.deleteRow({
+      databaseId: VITE_APPWRITE_DATABASE_ID,
+      tableId: VITE_APPWRITE_TABLE_ID,
+      rowId,
+    });
+  } catch (err) {
+    console.error(err);
+  }
+};
+
 export {
   client,
   account,
@@ -69,4 +100,6 @@ export {
   VITE_APPWRITE_TABLE_ID,
   uploadImage,
   uploadImageByUrl,
+  createPresentation,
+  deletePresentation,
 };
