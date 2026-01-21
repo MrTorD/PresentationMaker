@@ -9,7 +9,7 @@ function SizeMenu() {
   const [inputValue, setInputValue] = useState("12");
   const [isListOpen, setIsListOpen] = useState(false);
 
-  const sizes = [4, 8, 9, 12, 16, 32, 64, 96];
+  const sizes = [4, 8, 9, 12, 16, 32, 50, 64, 96];
 
   const setSize = (size: number) => {
     if (isNaN(size)) return;
@@ -23,7 +23,7 @@ function SizeMenu() {
   const size = useEditorState({
     editor: activeText,
     selector: (ctx) =>
-      ctx.editor?.getAttributes("textStyle").fontSize || "16px",
+      ctx.editor?.getAttributes("textStyle").fontSize || "50px",
   });
 
   useEffect(() => {

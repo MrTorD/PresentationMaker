@@ -6,7 +6,7 @@ import { useEditorState } from "@tiptap/react";
 
 function FontMenu() {
   const { activeText } = useTextEditor();
-  const [inputValue, setInputValue] = useState("Arial");
+  const [inputValue, setInputValue] = useState("Calibri");
   const [isListOpen, setIsListOpen] = useState(false);
 
   const fonts = [
@@ -22,7 +22,7 @@ function FontMenu() {
   const font = useEditorState({
     editor: activeText,
     selector: (ctx) =>
-      ctx.editor?.getAttributes("textStyle").fontFamily || "Arial",
+      ctx.editor?.getAttributes("textStyle").fontFamily || "Calibri",
   });
 
   const setFont = (font: string) => {

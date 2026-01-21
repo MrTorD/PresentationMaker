@@ -53,7 +53,7 @@ function ColorMenu(props: ColorMenuProps) {
         ref={colorInputRef}
         type="color"
         className={styles["color-input"]}
-        defaultValue={currentColor || "#ffffff"}
+        defaultValue={currentColor || "#000000"}
         onBlur={(e) => {
           const newColor = e.target.value;
           if (newColor !== currentColor) setColor(newColor);

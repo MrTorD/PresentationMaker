@@ -18,8 +18,8 @@ const backgrounds: (Picture | Color)[] = [
     type: "color",
   },
   {
-    src: "#2F3E46",
-    type: "color",
+    src: "https://fra.cloud.appwrite.io/v1/storage/buckets/692a2712003aec1bef40/files/69701c8e00346dd9e68f/view?project=6928caa1002d22c1906d&mode=admin",
+    type: "picture",
   },
   {
     src: "https://fra.cloud.appwrite.io/v1/storage/buckets/692a2712003aec1bef40/files/696edac0003239376e4a/view?project=6928caa1002d22c1906d&mode=admin",

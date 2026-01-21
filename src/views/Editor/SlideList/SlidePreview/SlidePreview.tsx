@@ -53,7 +53,8 @@ const SlidePreview = forwardRef((props: SlidePreviewProps, ref) => {
     startY: margin * index,
     isResetingSize: true,
     onFinish: (newSize: Size) => {
-      const newIndex = index + Math.round(newSize.y / (height + margin));
+      const newIndex =
+        index + Math.round((newSize.y - margin * index) / (height + margin));
       onDragFinish(slide.id, newIndex);
     },
   });

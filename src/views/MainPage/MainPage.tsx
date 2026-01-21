@@ -50,7 +50,10 @@ function MainPage() {
         const response = await tablesDB.listRows({
           databaseId: VITE_APPWRITE_DATABASE_ID,
           tableId: VITE_APPWRITE_TABLE_ID,
-          queries: [Query.equal("OwnerID", user!.$id)],
+          queries: [
+            Query.equal("OwnerID", user!.$id),
+            Query.orderDesc("$updatedAt"),
+          ],
         });
         setRows(response.rows);
       } catch (err) {
@@ -143,7 +146,7 @@ function MainPage() {
           width: "296px",
           backgroundImage:
             "url(https://fra.cloud.appwrite.io/v1/storage/buckets/692a2712003aec1bef40/files/6945c363001689510c5e/view?project=6928caa1002d22c1906d&mode=admin)",
-          backgroundSize: "50% 85%",
+          backgroundSize: "55% 75%",
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center",
         }}

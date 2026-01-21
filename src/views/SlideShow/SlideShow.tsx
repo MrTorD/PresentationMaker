@@ -40,7 +40,7 @@ function Slideshow() {
       switch (e.key) {
         case "ArrowRight":
           if (index + 1 == slidesCount) {
-            navigate(`/${id}/edit`, { replace: true });
+            document.exitFullscreen();
           } else setIndex(index + 1);
           break;
         case "ArrowLeft":
@@ -50,8 +50,7 @@ function Slideshow() {
     };
     const handleClick = (e: MouseEvent) => {
       if (e.button === 0 && index + 1 == slidesCount) {
-        document.exitFullscreen();
-        navigate(`/${id}/edit`, { replace: true });
+        if (document.fullscreenElement) document.exitFullscreen();
       } else setIndex(index + 1);
     };
     document.addEventListener("mousedown", handleClick);

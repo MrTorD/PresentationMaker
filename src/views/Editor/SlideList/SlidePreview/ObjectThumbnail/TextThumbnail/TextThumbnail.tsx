@@ -53,6 +53,7 @@ function TextThumbnail(props: TextThumbnailProps) {
         scale(${directionX}, ${directionY})`,
         transformOrigin: "top left",
         pointerEvents: "none",
+        textAlign: "center",
       }}
     >
       <EditorContent editor={editor} />
